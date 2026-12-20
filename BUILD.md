@@ -1,40 +1,53 @@
 # Build and Deployment Instructions
 
-### Install Git, Java, and Gradle
+### Install Git, Java, and Maven
 
 1. Install Git: [https://www.atlassian.com/git/tutorials/install-git](https://www.atlassian.com/git/tutorials/install-git)
-2. Install the latest Java version 8 JDK or JRE: [https://adoptopenjdk.net/](https://adoptopenjdk.net/).
-3. Install Gradle version 4.8.1 or later: [https://gradle.org/install/](https://gradle.org/install/)
+2. Install a Java 8 (or later) JDK, e.g. from [https://adoptium.net/](https://adoptium.net/).
+3. Install Maven version 3.6.3 or later: [https://maven.apache.org/install.html](https://maven.apache.org/install.html)
 
 
 ### Retrieve Source Code
 
 ```bash
 git clone https://github.com/JaneliaSciComp/tmog.git
-
-# switch to jdk8 branch
 cd tmog
-git checkout jdk8
 ```
 
 
 ### Build and Test Locally
 
-The application can be built using gradle commands run from the base 
-directory where the tmog repository was cloned 
-(see [build.gradle](build.gradle) for details).
+The application is built with Maven from the base directory of the repository
+(see [pom.xml](pom.xml) for details).
 
 ```bash
-gradle build
+mvn clean package
 
 # creates:
-#   build/libs/tmog-<version>.jar
-#   build/libs_prod/tmog-<version>-prod.jar
+#   target/tmog-<version>.jar        tmog classes only
+#   target/tmog-<version>-dev.jar    runnable, with all dependencies and the development SAGE settings
+#   target/tmog-<version>-prod.jar   runnable, with the production SAGE settings and syslog logging
 ```
+
+The prod jar is only built when `~/ssl/code-cert/2018/sage.properties` exists
+(it provides the production `db.sage.url`, `db.sage.username`, and `db.sage.password`).
+
+Some tests connect to the SAGE development database and to Janelia web services,
+so they need access to the Janelia network.  Use `mvn clean package -DskipTests` to build without them.
 
 ### Launch Application
 
 ```bash
-java -jar build/libs/tmog-<version>.jar [config.xml]
+java -jar target/tmog-<version>-dev.jar [config.xml]
 ```
 
+Without a config file argument (or with `select_config`), you are asked to choose one.
+
+### Regenerate Configuration Files
+
+The lab configuration files `src/main/resources/transmogrifier_config_*.xml` are generated from
+the templates in `src/main/resources/template`:
+
+```bash
+mvn antrun:run@build-config
+```

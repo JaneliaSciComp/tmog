@@ -10,8 +10,8 @@ package org.janelia.it.utils;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
-import org.apache.log4j.MDC;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.ThreadContext;
 
 /**
  * This class contains methods that support application logging.
@@ -27,7 +27,7 @@ public class LoggingUtils {
         try {
             InetAddress addr = InetAddress.getLocalHost();
             String hostname = addr.getHostName();
-            MDC.put("hostname", hostname);
+            ThreadContext.put("hostname", hostname);
         } catch (UnknownHostException e) {
             LOG.warn("unable to determine local host name", e);
         }
