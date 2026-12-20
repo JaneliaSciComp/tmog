@@ -34,6 +34,9 @@ import junit.framework.TestSuite;
 public class SlideConsensusPluginTest
         extends TestCase {
 
+    public static final String DEFAULT_DATA_SET_COLUMN_NAME = "Data Set";
+    public static final String DEFAULT_SLIDE_CODE_COLUMN_NAME = "Slide Code";
+
     private SlideCodeConsensusPlugin plugin;
     private DataTableModel model;
     private List<DataRow> dataRowList;
@@ -88,8 +91,8 @@ public class SlideConsensusPluginTest
         plugin.init(pluginConfig);
 
         DataFields fields = new DataFields();
-        fields.add(buildField(TileToDataSetPlugin.DEFAULT_DATA_SET_COLUMN_NAME));
-        fields.add(buildField(TileToDataSetPlugin.DEFAULT_SLIDE_CODE_COLUMN_NAME));
+        fields.add(buildField(DEFAULT_DATA_SET_COLUMN_NAME));
+        fields.add(buildField(DEFAULT_SLIDE_CODE_COLUMN_NAME));
         fields.add(buildField(AGE_PROPERTY));
 
 
