@@ -40,7 +40,7 @@ public class FileTransferUtilTest {
     public void setUp() throws Exception {
         bufferSize = 100 * 1024;
         util = new FileTransferUtil(bufferSize, null);
-        sourceFile = new File("build.gradle");
+        sourceFile = new File("pom.xml");
         String targetName = SDF.format(new Date());
         targetFile = new File(targetName + ".test");
         nestedTargetFile = new File(targetName, "target.test");

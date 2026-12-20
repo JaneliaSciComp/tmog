@@ -39,7 +39,7 @@ public class SafeFileTransferTest {
                 new FileTransferUtil(500000,
                                      SafeFileTransfer.DIGEST_ALGORITHM);
 
-        sourceFile = new File("build.gradle");
+        sourceFile = new File("pom.xml");
 
         String targetName = SDF.format(new Date());
         // need to specify parent path to avoid NPE in copy calls
