@@ -46,8 +46,25 @@ Without a config file argument (or with `select_config`), you are asked to choos
 ### Regenerate Configuration Files
 
 The lab configuration files `src/main/resources/transmogrifier_config_*.xml` are generated from
-the templates in `src/main/resources/template`:
+the templates in `src/main/config-templates`. After editing a template or fragment, regenerate the
+configs and commit both:
 
 ```bash
-mvn antrun:run@build-config
+mvn test-compile exec:java@build-config
 ```
+
+Each template `src/main/config-templates/<name>.xml` becomes `transmogrifier_config_<name>.xml`.
+A template line of the form `@include <fragment path> [name=value ...]@` is replaced with the
+contents of that file under `src/main/config-templates/fragment`, with any `@name@` tokens in the
+fragment replaced:
+
+| Include parameter | Effect |
+|---|---|
+| `name=value` | replaces `@name@` in the fragment |
+| `sage-default-family=<family>` | field default from SAGE for that image family (`@is-shareable@` becomes `false`) |
+| `static-default=<value>` | field default is the fixed value |
+
+Without a default parameter, `@sage-data-default@` is removed and `@is-shareable@` becomes `true`.
+An unresolved token or an unused parameter is an error.
+
+`ConfigTemplateBuilderTest` fails the build when a committed config does not match its template.

@@ -1,0 +1,240 @@
+@include tmog-begin.xml@
+@include global.xml@
+    <project name="Fly Light - MCFO - scope to confocalStacks" default="true">
+
+@include lsm-input.xml@
+@include lsm-sort.xml@
+@include output.xml family_directory=flip@
+        <plugins>
+
+@include plugin/jacs-data-set-quota.xml@
+@include plugin/update-mapped-serial-data.xml@
+@include plugin/update-project-cross-data.xml@
+@include plugin/update-slide-consensus-data.xml@
+@include plugin/update-ti-class.xml@
+@include plugin/update-zeiss-lsm-data.xml@
+@include plugin/correct-objective.xml@
+@include plugin/validate-common-fields.xml@
+@include plugin/validate-ti-class.xml@
+            <rowValidator className="org.janelia.it.ims.tmog.plugin.CrossFieldValidator">
+                <property name="validateField" value="Imaging Project"/>
+                <property name="matchesPattern" value="polarity"/>
+                <property name="whenReferenceField" value="Data Set"/>
+                <property name="matchesReferencePattern" value="^.*(polarity).*$"/>
+                <property name="errorMessage" value="Data Set ${Data Set} should not be used for MCFO images.  Did you launch the correct tmog?"/>
+            </rowValidator>
+
+@include plugin/image-sequence.xml family=flylight_flip@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="display" value="Screen State$MAP:accepted=true|accepted_public=true|pre_screen=false|rejected=false"/>
+                <property name="family" value="$STATIC:flylight_flip"/>
+                <property name="screen_state" value="Screen State"/>
+                <property name="probe_set" value="Probe Set"/>
+            </rowListener>
+
+@include plugin/copy-zeiss-log-files.xml@
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+
+            <separator value="FLFL_"/>
+@include field/file-name-suffix.xml@
+@include field/annotated_by.xml@
+@include field/data_set.xml@
+@include field/tile.xml@
+@include field/slide_code.xml@
+@include field/cross_barcode.xml@
+@include field/line.xml@
+@include field/effector.xml@
+@include field/gender.xml@
+@include field/age.xml@
+@include field/full_age.xml@
+@include field/heat_shock_minutes.xml@
+@include field/created_by.xml@
+@include field/renamed_by.xml@
+@include field/mounting_protocol.xml@
+@include field/tissue_orientation.xml@
+@include field/screen_state.xml@
+@include field/comment.xml@
+@include field/imaging_project.xml static-default=mcfo@
+@include field/class.xml@
+@include field/probe_set.xml@
+@include field/objective.xml@
+@include field/channel_spec.xml@
+@include field/channel-data.xml@
+        </dataFields>
+
+    </project>
+
+    <project name="Fly Light - MCFO - fix data" taskName="sage-collector" imageFamilyName="flylight_flip">
+
+        <plugins>
+
+@include plugin/update-mapped-serial-data.xml@
+@include plugin/update-project-cross-data.xml@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="display" value="Screen State$MAP:accepted=true|accepted_public=true|pre_screen=false|rejected=false"/>
+                <property name="exclude.host.name" value="true"/>
+                <property name="family" value="$STATIC:flylight_flip"/>
+                <property name="keep.existing.data" value="true"/>
+                <property name="relative_path" value="SAGE Name"/>
+                <property name="screen_state" value="Screen State"/>
+                <property name="probe_set" value="Probe Set"/>
+            </rowListener>
+
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+
+@include field/microscope_filename.xml sage-default-family=flylight_flip@
+@include field/annotated_by.xml sage-default-family=flylight_flip@
+@include field/data_set.xml sage-default-family=flylight_flip@
+@include field/cross_barcode.xml sage-default-family=flylight_flip@
+@include field/line.xml sage-default-family=flylight_flip@
+@include field/effector.xml sage-default-family=flylight_flip@
+@include field/slide_code.xml sage-default-family=flylight_flip@
+@include field/tile.xml sage-default-family=flylight_flip@
+@include field/screen_state.xml sage-default-family=flylight_flip@
+@include field/comment.xml sage-default-family=flylight_flip@
+@include field/gender.xml sage-default-family=flylight_flip@
+@include field/age.xml sage-default-family=flylight_flip@
+@include field/full_age.xml sage-default-family=flylight_flip@
+@include field/heat_shock_minutes.xml sage-default-family=flylight_flip@
+@include field/created_by.xml sage-default-family=flylight_flip@
+@include field/mounting_protocol.xml sage-default-family=flylight_flip@
+@include field/tissue_orientation.xml sage-default-family=flylight_flip@
+@include field/imaging_project.xml sage-default-family=flylight_flip@
+@include field/class.xml sage-default-family=flylight_flip@
+@include field/probe_set.xml sage-default-family=flylight_flip@
+@include field/channel_spec.xml sage-default-family=flylight_flip@
+        </dataFields>
+
+    </project>
+
+    <project name="Fly Light - Rubin SSplit - fix data" taskName="sage-collector" imageFamilyName="rubin_ssplit">
+
+        <plugins>
+
+@include plugin/update-mapped-serial-data.xml@
+@include plugin/update-project-cross-data.xml@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="display" value="Screen State$MAP:accepted=true|accepted_public=true|pre_screen=false|rejected=false"/>
+                <property name="exclude.host.name" value="true"/>
+                <property name="family" value="$STATIC:rubin_ssplit"/>
+                <property name="keep.existing.data" value="true"/>
+                <property name="relative_path" value="SAGE Name"/>
+                <property name="screen_state" value="Screen State"/>
+            </rowListener>
+
+        </plugins>
+
+        <dataFields>
+
+@include field/microscope_filename.xml sage-default-family=rubin_ssplit@
+@include field/data_set.xml sage-default-family=rubin_ssplit@
+@include field/cross_barcode.xml sage-default-family=rubin_ssplit@
+@include field/line.xml sage-default-family=rubin_ssplit@
+@include field/effector.xml sage-default-family=rubin_ssplit@
+@include field/slide_code.xml sage-default-family=rubin_ssplit@
+@include field/tile.xml sage-default-family=rubin_ssplit@
+@include field/screen_state.xml sage-default-family=rubin_ssplit@
+@include field/comment.xml sage-default-family=rubin_ssplit@
+@include field/gender.xml sage-default-family=rubin_ssplit@
+@include field/age.xml sage-default-family=rubin_ssplit@
+@include field/created_by.xml sage-default-family=rubin_ssplit@
+@include field/mounting_protocol.xml sage-default-family=rubin_ssplit@
+@include field/tissue_orientation.xml sage-default-family=rubin_ssplit@
+@include field/imaging_project.xml sage-default-family=rubin_ssplit@
+@include field/channel_spec.xml sage-default-family=rubin_ssplit@
+        </dataFields>
+
+    </project>
+
+    <project name="Fly Light - MCFO - scope to confocalStacks (Mixed orientation)">
+
+@include lsm-input.xml@
+@include lsm-sort.xml@
+@include output.xml family_directory=flip@
+        <plugins>
+
+@include plugin/jacs-data-set-quota.xml@
+@include plugin/update-mapped-serial-data.xml@
+@include plugin/update-project-cross-data.xml@
+            <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.SlideCodeConsensusPlugin">
+                <property name="plugin.service-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/${Data Set}/${Slide Code}" />
+                <property name="plugin.test-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/sterneg_ti_mcfo_case_1/20161201_19_A1" />
+                <property name="plugin.root-xpath" value="slideCodeConsensusData" />
+                <property name="Age" value="age" />
+                <property name="Annotator" value="annotatedBy" />
+                <property name="Cross Serial Number" value="crossBarcode" />
+                <property name="Full Age" value="fullAge" />
+                <property name="Reporter" value="effector" />
+                <property name="Gender" value="gender" />
+                <property name="GAL4 Line" value="line" />
+                <property name="Tissue Mounting Protocol" value="mountingProtocol" />
+                <!-- <property name="First Slice of Z" value="tissueOrientation" /> -->
+            </rowUpdater>
+
+@include plugin/update-ti-class.xml@
+@include plugin/update-zeiss-lsm-data.xml@
+@include plugin/correct-objective.xml@
+@include plugin/validate-common-fields.xml@
+@include plugin/validate-ti-class.xml@
+            <rowValidator className="org.janelia.it.ims.tmog.plugin.CrossFieldValidator">
+                <property name="validateField" value="Imaging Project"/>
+                <property name="matchesPattern" value="polarity"/>
+                <property name="whenReferenceField" value="Data Set"/>
+                <property name="matchesReferencePattern" value="^.*(polarity).*$"/>
+                <property name="errorMessage" value="Data Set ${Data Set} should not be used for MCFO images.  Did you launch the correct tmog?"/>
+            </rowValidator>
+
+@include plugin/image-sequence.xml family=flylight_flip@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="display" value="Screen State$MAP:accepted=true|accepted_public=true|pre_screen=false|rejected=false"/>
+                <property name="family" value="$STATIC:flylight_flip"/>
+                <property name="screen_state" value="Screen State"/>
+                <property name="probe_set" value="Probe Set"/>
+            </rowListener>
+
+@include plugin/copy-zeiss-log-files.xml@
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+
+            <separator value="FLFL_"/>
+@include field/file-name-suffix.xml@
+@include field/annotated_by.xml@
+@include field/data_set.xml@
+@include field/tile.xml@
+@include field/slide_code.xml@
+@include field/cross_barcode.xml@
+@include field/line.xml@
+@include field/effector.xml@
+@include field/gender.xml@
+@include field/age.xml@
+@include field/full_age.xml@
+@include field/heat_shock_minutes.xml@
+@include field/created_by.xml@
+@include field/renamed_by.xml@
+@include field/mounting_protocol.xml@
+@include field/tissue_orientation.xml is-shareable=false@
+@include field/screen_state.xml@
+@include field/comment.xml@
+@include field/imaging_project.xml static-default=mcfo@
+@include field/class.xml@
+@include field/probe_set.xml@
+@include field/objective.xml@
+@include field/channel_spec.xml@
+@include field/channel-data.xml@
+        </dataFields>
+
+    </project>
+
+@include tmog-end.xml@

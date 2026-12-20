@@ -1,0 +1,109 @@
+@include tmog-begin.xml@
+@include global.xml@
+    <project name="PTR - scope to confocalStacks" default="true">
+
+@include lsm-input.xml@
+@include lsm-sort.xml@
+        <outputDirectory basePath="[//prfs.hhmi.org|/groups/flylight]/flylight/projtechres/confocalStacks/">
+            <sourceFileModificationTime datePattern="yyyy"/>
+            <path path="/" />
+            <sourceFileModificationTime datePattern="MM"/>
+            <path path="/" />
+            <sourceFileModificationTime datePattern="dd"/>
+        </outputDirectory>
+
+        <plugins>
+
+@include plugin/jacs-data-set-quota.xml@
+@include plugin/update-project-cross-data.xml@
+@include plugin/update-slide-consensus-data.xml@
+@include plugin/update-zeiss-lsm-data.xml@
+@include plugin/correct-objective.xml@
+@include plugin/validate-common-fields.xml@
+@include plugin/image-sequence.xml family=projtechres@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="display" value="Screen State$MAP:accepted=true|accepted_public=true|pre_screen=false|rejected=false"/>
+                <property name="family" value="$STATIC:projtechres"/>
+                <property name="screen_state" value="Screen State"/>
+                <property name="imaging_project" value="$STATIC:project_technical_resources"/>
+                <property name="relativePathDepth" value="3"/>
+            </rowListener>
+
+@include plugin/copy-zeiss-log-files.xml@
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=3@
+        </plugins>
+
+        <dataFields>
+
+            <separator value="JPTR_"/>
+@include field/file-name-suffix.xml@
+@include field/annotated_by.xml@
+@include field/data_set.xml@
+@include field/tile.xml@
+@include field/slide_code.xml@
+@include field/cross_barcode.xml@
+@include field/animal_id.xml@
+@include field/line.xml@
+@include field/effector.xml@
+@include field/gender.xml@
+@include field/age.xml@
+@include field/full_age.xml@
+@include field/heat_shock_minutes.xml@
+@include field/created_by.xml@
+@include field/renamed_by.xml@
+@include field/mounting_protocol.xml@
+@include field/tissue_orientation.xml@
+@include field/screen_state.xml@
+@include field/comment.xml@
+@include field/objective.xml@
+@include field/channel_spec.xml@
+        </dataFields>
+
+    </project>
+
+    <project name="PTR - fix data" taskName="sage-collector" imageFamilyName="projtechres">
+
+        <plugins>
+
+@include plugin/update-project-cross-data.xml@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="display" value="Screen State$MAP:accepted=true|accepted_public=true|pre_screen=false|rejected=false"/>
+                <property name="exclude.host.name" value="true"/>
+                <property name="family" value="$STATIC:projtechres"/>
+                <property name="keep.existing.data" value="true"/>
+                <property name="relative_path" value="SAGE Name"/>
+                <property name="screen_state" value="Screen State"/>
+                <property name="relativePathDepth" value="3"/>
+            </rowListener>
+
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=3@
+        </plugins>
+
+        <dataFields>
+
+@include field/microscope_filename.xml sage-default-family=projtechres@
+@include field/annotated_by.xml sage-default-family=projtechres@
+@include field/data_set.xml sage-default-family=projtechres@
+@include field/cross_barcode.xml sage-default-family=projtechres@
+@include field/animal_id.xml sage-default-family=projtechres@
+@include field/line.xml sage-default-family=projtechres@
+@include field/effector.xml sage-default-family=projtechres@
+@include field/slide_code.xml sage-default-family=projtechres@
+@include field/tile.xml sage-default-family=projtechres@
+@include field/screen_state.xml sage-default-family=projtechres@
+@include field/comment.xml sage-default-family=projtechres@
+@include field/gender.xml sage-default-family=projtechres@
+@include field/age.xml sage-default-family=projtechres@
+@include field/full_age.xml sage-default-family=projtechres@
+@include field/heat_shock_minutes.xml sage-default-family=projtechres@
+@include field/created_by.xml sage-default-family=projtechres@
+@include field/mounting_protocol.xml sage-default-family=projtechres@
+@include field/tissue_orientation.xml sage-default-family=projtechres@
+@include field/channel_spec.xml sage-default-family=projtechres@
+        </dataFields>
+
+    </project>
+
+@include tmog-end.xml@

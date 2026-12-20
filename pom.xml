@@ -189,9 +189,9 @@
                     <version>3.6.2</version>
                 </plugin>
                 <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-antrun-plugin</artifactId>
-                    <version>3.2.0</version>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>3.8.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -294,30 +294,31 @@
             </plugin>
 
             <!--
-              Regenerates src/main/resources/transmogrifier_config_*.xml from the templates with the
-              old Ant build file (to be replaced in a later step).  Not part of the normal build, run it with:
-                mvn antrun:run@build-config
+              Regenerates src/main/resources/transmogrifier_config_*.xml from the templates in
+              src/main/config-templates (see ConfigTemplateBuilder in src/test/java).
+              Not part of the normal build, run it with:
+                mvn test-compile exec:java@build-config
+              ConfigTemplateBuilderTest fails the build if a committed config does not match its template.
               To deploy configs afterwards, run src/module_build/scripts/04_deploy_config.sh
               (on a Mac with GNU coreutils first in PATH, as the old Gradle deployConfig task did).
             -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-antrun-plugin</artifactId>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
                 <executions>
                     <execution>
                         <id>build-config</id>
                         <phase>none</phase>
                         <goals>
-                            <goal>run</goal>
+                            <goal>java</goal>
                         </goals>
                         <configuration>
-                            <target>
-                                <mkdir dir="${project.basedir}/build/tmp"/>
-                                <ant antfile="${project.basedir}/build_config.xml"
-                                     dir="${project.basedir}"
-                                     target="antBuildConfig"
-                                     inheritAll="false"/>
-                            </target>
+                            <mainClass>org.janelia.it.ims.tmog.config.ConfigTemplateBuilder</mainClass>
+                            <classpathScope>test</classpathScope>
+                            <arguments>
+                                <argument>${project.basedir}/src/main/config-templates</argument>
+                                <argument>${project.basedir}/src/main/resources</argument>
+                            </arguments>
                         </configuration>
                     </execution>
                 </executions>

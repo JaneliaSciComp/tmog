@@ -1,0 +1,70 @@
+@include tmog-begin.xml@
+@include global.xml@
+    <project name="Fly Light - Test - scope to confocalStacks" default="true">
+
+@include lsm-input.xml@
+@include lsm-sort.xml@
+@include output.xml family_directory=image_test@
+        <plugins>
+
+@include plugin/jacs-data-set-quota.xml@
+@include plugin/image-sequence.xml family=flylight_test@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="family" value="$STATIC:flylight_test"/>
+                <property name="probe_set" value="Probe Set"/>
+            </rowListener>
+
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+
+            <separator value="TEST_"/>
+@include field/file-name-suffix.xml@
+@include field/data_set.xml@
+@include field/tile.xml@
+@include field/slide_code.xml@
+@include field/line.xml@
+@include field/gender.xml@
+@include field/mounting_protocol.xml@
+@include field/tissue_orientation.xml@
+@include field/channel_spec.xml@
+@include field/comment.xml@
+@include field/probe_set.xml@
+        </dataFields>
+
+    </project>
+
+    <project name="Fly Light - Test - fix data" taskName="sage-collector" imageFamilyName="flylight_test">
+
+        <plugins>
+
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="exclude.host.name" value="true"/>
+                <property name="family" value="$STATIC:flylight_test"/>
+                <property name="keep.existing.data" value="true"/>
+                <property name="relative_path" value="SAGE Name"/>
+                <property name="probe_set" value="Probe Set"/>
+            </rowListener>
+
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+@include field/data_set.xml sage-default-family=flylight_test@
+@include field/tile.xml sage-default-family=flylight_test@
+@include field/slide_code.xml sage-default-family=flylight_test@
+@include field/line.xml sage-default-family=flylight_test@
+@include field/gender.xml sage-default-family=flylight_test@
+@include field/mounting_protocol.xml sage-default-family=flylight_test@
+@include field/tissue_orientation.xml sage-default-family=flylight_test@
+@include field/channel_spec.xml sage-default-family=flylight_test@
+@include field/comment.xml sage-default-family=flylight_test@
+@include field/probe_set.xml sage-default-family=flylight_test@
+        </dataFields>
+
+    </project>
+
+@include tmog-end.xml@
