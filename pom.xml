@@ -66,6 +66,15 @@
             <artifactId>commons-logging</artifactId>
             <version>1.4.0</version>
         </dependency>
+        <!--
+          commons-digester 1.8 asks for beanutils 1.7.0, which has known CVEs.  1.11.0 is API compatible;
+          it refuses to set "class" and "declaringClass" properties, which no tmog config uses.
+        -->
+        <dependency>
+            <groupId>commons-beanutils</groupId>
+            <artifactId>commons-beanutils</artifactId>
+            <version>1.11.0</version>
+        </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
