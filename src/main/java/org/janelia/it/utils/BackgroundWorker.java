@@ -11,8 +11,9 @@ import java.beans.PropertyChangeEvent;
 import java.util.List;
 import java.util.concurrent.ThreadPoolExecutor;
 
+import javax.swing.SwingWorker;
+
 import org.apache.logging.log4j.Logger;
-import org.jdesktop.swingworker.SwingWorker;
 
 /**
  * This class supports task execution in a background thread.

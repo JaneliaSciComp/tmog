@@ -10,6 +10,8 @@ package org.janelia.it.ims.tmog.task;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.SwingWorker;
+
 import org.apache.logging.log4j.Logger;
 import org.janelia.it.ims.tmog.DataRow;
 import org.janelia.it.ims.tmog.DataTableModel;
@@ -20,7 +22,6 @@ import org.janelia.it.ims.tmog.plugin.RowListener;
 import org.janelia.it.ims.tmog.plugin.SessionListener;
 import org.janelia.it.ims.tmog.target.Target;
 import org.janelia.it.utils.LoggingUtils;
-import org.jdesktop.swingworker.SwingWorker;
 
 /**
  * This class provides the core methods to support background execution of a
