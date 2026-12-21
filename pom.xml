@@ -18,6 +18,8 @@
         <maven.compiler.release>21</maven.compiler.release>
         <!-- tmog has no annotation processors (log4j-core brings one for its own plugins, which tmog does not define) -->
         <maven.compiler.proc>none</maven.compiler.proc>
+        <!-- list each deprecated API use instead of javac's one-line summary note -->
+        <maven.compiler.showDeprecation>true</maven.compiler.showDeprecation>
 
         <tmog.main.class>org.janelia.it.ims.tmog.JaneliaTransmogrifier</tmog.main.class>
         <tmog.module.name>org.janelia.tmog</tmog.module.name>
@@ -255,6 +257,12 @@
                                 <exclude>META-INF/*.SF</exclude>
                                 <exclude>META-INF/*.DSA</exclude>
                                 <exclude>META-INF/*.RSA</exclude>
+                                <!-- a combined jar is not a module; drop the dependencies' module descriptors -->
+                                <exclude>module-info.class</exclude>
+                                <exclude>META-INF/versions/*/module-info.class</exclude>
+                                <!-- ManifestResourceTransformer writes the jar's manifest -->
+                                <exclude>META-INF/MANIFEST.MF</exclude>
+                                <exclude>META-INF/DEPENDENCIES</exclude>
                             </excludes>
                         </filter>
                     </filters>
@@ -270,6 +278,11 @@
                             <shadedClassifierName>dev</shadedClassifierName>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                <!-- keep one copy of the Apache license, and merge the dependencies' NOTICE files -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer"/>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheNoticeResourceTransformer">
+                                    <addHeader>false</addHeader>
+                                </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>${tmog.main.class}</mainClass>
                                     <manifestEntries>
@@ -443,6 +456,11 @@
                                     </filters>
                                     <transformers>
                                         <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                        <!-- keep one copy of the Apache license, and merge the dependencies' NOTICE files -->
+                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer"/>
+                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheNoticeResourceTransformer">
+                                            <addHeader>false</addHeader>
+                                        </transformer>
                                         <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                             <mainClass>${tmog.main.class}</mainClass>
                                             <manifestEntries>

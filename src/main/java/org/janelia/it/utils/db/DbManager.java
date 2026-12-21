@@ -216,8 +216,8 @@ public class DbManager {
      */
     private void loadDriver() throws DbConfigException {
         try {
-            Class driverClass = Class.forName(driverClassName);
-            driverClass.newInstance();
+            Class<?> driverClass = Class.forName(driverClassName);
+            driverClass.getDeclaredConstructor().newInstance();
         } catch (Exception e) {
             throw new DbConfigException(
                     "Failed to load configured JDBC driver " + driverClassName +

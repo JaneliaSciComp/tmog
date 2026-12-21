@@ -91,7 +91,7 @@
               <text value="&amp;Objective:"/>
             </properties>
           </component>
-          <component id="d007c" class="javax.swing.JComboBox" binding="dataSetComboBox">
+          <component id="d007c" class="javax.swing.JComboBox" binding="dataSetComboBox" custom-create="true">
             <constraints>
               <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false">
                 <minimum-size width="400" height="-1"/>
@@ -100,19 +100,17 @@
             </constraints>
             <properties/>
           </component>
-          <component id="a1b49" class="javax.swing.JComboBox" binding="slideComboBox">
+          <component id="a1b49" class="javax.swing.JComboBox" binding="slideComboBox" custom-create="true">
             <constraints>
               <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
             </constraints>
             <properties/>
           </component>
-          <component id="f416a" class="javax.swing.JComboBox" binding="objectiveComboBox">
+          <component id="f416a" class="javax.swing.JComboBox" binding="objectiveComboBox" custom-create="true">
             <constraints>
               <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
             </constraints>
-            <properties>
-              <model/>
-            </properties>
+            <properties/>
           </component>
           <component id="fca57" class="javax.swing.JLabel" binding="spinnerLabel">
             <constraints>

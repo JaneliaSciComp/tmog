@@ -15,6 +15,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.ArrayList;
@@ -48,9 +49,10 @@ public class Location {
 
   public Location(String pathname) {
     try {
-      url = new URL(getMappedId(pathname));
+      // URI rejects file paths (no scheme, spaces, backslashes) with IllegalArgumentException
+      url = URI.create(getMappedId(pathname)).toURL();
     }
-    catch (MalformedURLException e) {
+    catch (MalformedURLException | IllegalArgumentException e) {
       isURL = false;
     }
     if (!isURL) file = new File(getMappedId(pathname));

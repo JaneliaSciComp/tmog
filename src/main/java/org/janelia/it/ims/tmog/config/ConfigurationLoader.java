@@ -13,6 +13,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -410,7 +411,7 @@ public class ConfigurationLoader
                 configResource = file.getAbsolutePath();
                 configUrl = file.toURI().toURL();
             } else if (configResource.startsWith("http")) {
-                configUrl = new URL(configResource);
+                configUrl = URI.create(configResource).toURL();
             } else {
                 String convertedFileName = PathUtil.convertPath(configResource);
                 File configFile = new File(convertedFileName);
@@ -454,7 +455,7 @@ public class ConfigurationLoader
                 }
 
             }
-        } catch (MalformedURLException e) {
+        } catch (MalformedURLException | IllegalArgumentException e) {
             throw new ConfigurationException("Failed to load configuration from " +
                                              configResource + ".", e);
         }
