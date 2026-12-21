@@ -11,18 +11,18 @@
 
 package loci.formats.tiff;
 
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.TreeSet;
+
 import loci.common.ByteArrayHandle;
 import loci.common.RandomAccessInputStream;
 import loci.common.RandomAccessOutputStream;
 import loci.formats.FormatException;
 import loci.formats.FormatTools;
 import loci.formats.codec.CodecOptions;
-
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.TreeSet;
 
 /**
  * Parses TIFF data from an input source.
@@ -303,8 +303,8 @@ public class TiffSaver {
     TreeSet<Integer> keys = new TreeSet<Integer>(ifd.keySet());
     int keyCount = keys.size();
 
-    if (ifd.containsKey(new Integer(IFD.LITTLE_ENDIAN))) keyCount--;
-    if (ifd.containsKey(new Integer(IFD.BIG_TIFF))) keyCount--;
+    if (ifd.containsKey(Integer.valueOf(IFD.LITTLE_ENDIAN))) keyCount--;
+    if (ifd.containsKey(Integer.valueOf(IFD.BIG_TIFF))) keyCount--;
 
     long fp = out.getFilePointer();
     int bytesPerEntry = bigTiff ? TiffConstants.BIG_TIFF_BYTES_PER_ENTRY :
