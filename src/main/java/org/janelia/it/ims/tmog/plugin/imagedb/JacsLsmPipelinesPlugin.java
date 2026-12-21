@@ -9,6 +9,9 @@ package org.janelia.it.ims.tmog.plugin.imagedb;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -17,23 +20,19 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.methods.HeadMethod;
-import org.apache.commons.httpclient.methods.PostMethod;
-import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.janelia.it.ims.tmog.DataRow;
 import org.janelia.it.ims.tmog.config.PluginConfiguration;
 import org.janelia.it.ims.tmog.field.DataField;
 import org.janelia.it.ims.tmog.field.StaticDataModel;
-import org.janelia.it.ims.tmog.plugin.ExternalDataException;
 import org.janelia.it.ims.tmog.plugin.ExternalSystemException;
 import org.janelia.it.ims.tmog.plugin.PluginDataRow;
 import org.janelia.it.ims.tmog.plugin.PropertyTokenList;
 import org.janelia.it.ims.tmog.plugin.RelativePathUtil;
 import org.janelia.it.ims.tmog.plugin.RowListener;
 import org.janelia.it.ims.tmog.plugin.SessionListener;
+import org.janelia.it.utils.HttpClientUtil;
 
 /**
  * This plug-in invokes the JACS lsm pipelines API.
@@ -55,9 +54,6 @@ public class JacsLsmPipelinesPlugin
     /** The number of parent directories to include in item value. */
     private int relativePathDepth = 1;
 
-    /** HTTP client for sageLoader requests. */
-    private HttpClient httpClient;
-
     /** Parsed configuration tokens for deriving a row specific URL. */
     private PropertyTokenList urlTokens;
 
@@ -66,14 +62,13 @@ public class JacsLsmPipelinesPlugin
      * so we need to track relative paths for successfully processed
      * LSM files for each thread.
      */
-    private Map<Thread, Map<String, Set<String>>> threadToDataSetPathMap;
+    private final Map<Thread, Map<String, Set<String>>> threadToDataSetPathMap;
 
     /**
      * Empty constructor required by
      * {@link org.janelia.it.ims.tmog.config.PluginFactory}.
      */
     public JacsLsmPipelinesPlugin() {
-        this.httpClient = new HttpClient();
         this.threadToDataSetPathMap = new ConcurrentHashMap<>();
     }
 
@@ -118,7 +113,7 @@ public class JacsLsmPipelinesPlugin
         checkRequiredProperty(SERVICE_URL_PROPERTY, serviceUrl);
         checkRequiredProperty(TEST_URL_PROPERTY, testUrl);
 
-        LOG.info("init: service URL with parameters is " + serviceUrl);
+        LOG.info("init: service URL with parameters is {}", serviceUrl);
 
         try {
             this.urlTokens = new PropertyTokenList(serviceUrl, props);
@@ -138,8 +133,7 @@ public class JacsLsmPipelinesPlugin
     }
 
     @Override
-    public List<DataRow> startSession(List<DataRow> modelRows)
-            throws ExternalDataException, ExternalSystemException {
+    public List<DataRow> startSession(List<DataRow> modelRows) {
         return null; // nothing to do here
     }
 
@@ -150,32 +144,19 @@ public class JacsLsmPipelinesPlugin
      * @param  row        details about the event.
      *
      * @return the specified row unchanged.
-     *
-     * @throws ExternalDataException
-     *   if a recoverable data error occurs during processing.
-     * @throws ExternalSystemException
-     *   if a non-recoverable system error occurs during processing.
      */
     public PluginDataRow processEvent(RowListener.EventType eventType,
-                                      PluginDataRow row)
-            throws ExternalDataException, ExternalSystemException {
+                                      PluginDataRow row) {
 
         if (RowListener.EventType.END_ROW_SUCCESS.equals(eventType)) {
 
             final Thread currentThread = Thread.currentThread();
-            Map<String, Set<String>> dataSetPathMap = threadToDataSetPathMap.get(currentThread);
-            if (dataSetPathMap == null) {
-                dataSetPathMap = new HashMap<>();
-                threadToDataSetPathMap.put(currentThread, dataSetPathMap);
-            }
+            Map<String, Set<String>> dataSetPathMap =
+                    threadToDataSetPathMap.computeIfAbsent(currentThread, k -> new HashMap<>());
 
             final String dataSet = row.getCoreValue(dataSetColumnName);
 
-            Set<String> lsmPathSet = dataSetPathMap.get(dataSet);
-            if (lsmPathSet == null) {
-                lsmPathSet = new HashSet<>();
-                dataSetPathMap.put(dataSet, lsmPathSet);
-            }
+            Set<String> lsmPathSet = dataSetPathMap.computeIfAbsent(dataSet, k -> new HashSet<>());
 
             final String relativePath = RelativePathUtil.getRelativePath(row.getTargetFile(), relativePathDepth);
             lsmPathSet.add(relativePath);
@@ -185,15 +166,14 @@ public class JacsLsmPipelinesPlugin
     }
 
     @Override
-    public void endSession(String message)
-            throws ExternalDataException, ExternalSystemException {
+    public void endSession(String message) {
         submitLaunchRequestForCurrentThread();
     }
 
     private void checkRequiredProperty(String propertyName,
                                        String value)
             throws ExternalSystemException {
-        if ((value == null) || (value.length() == 0)) {
+        if ((value == null) || value.isEmpty()) {
             throw new ExternalSystemException(
                     INIT_FAILURE_MSG + "The '" +
                     propertyName + "' property must be defined.");
@@ -221,15 +201,13 @@ public class JacsLsmPipelinesPlugin
     private boolean isResourceFound(String url)
             throws ExternalSystemException {
 
-        boolean isFound = false;
+        boolean isFound;
 
         int responseCode;
-        HeadMethod method = null;
         try {
-            method = new HeadMethod(url);
-            responseCode = httpClient.executeMethod(method);
-            LOG.info("isResourceFound: " + responseCode +
-                     " returned for " + url);
+            final HttpRequest request = HttpRequest.newBuilder(URI.create(url)).HEAD().build();
+            responseCode = HttpClientUtil.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+            LOG.info("isResourceFound: {} returned for {}", responseCode, url);
             if (responseCode == HttpURLConnection.HTTP_OK) {
                 isFound = true;
             } else if (responseCode == HttpURLConnection.HTTP_NOT_FOUND) {
@@ -243,10 +221,6 @@ public class JacsLsmPipelinesPlugin
             throw new ExternalSystemException(
                     "Failed to confirm that resource at " + url + " exists.",
                     e);
-        } finally {
-            if (method != null) {
-                method.releaseConnection();
-            }
         }
 
         return isFound;
@@ -272,22 +246,23 @@ public class JacsLsmPipelinesPlugin
 
         int responseCode;
         String url = null;
-        PostMethod method = null;
         try {
             // construct URL
             final Map<String, DataField> fieldMap = new HashMap<>();
             fieldMap.put(dataSetColumnName, new StaticDataModel(dataSetColumnName, dataSet));
             final List<String> urlList = urlTokens.deriveValues(fieldMap, true);
-            url = urlList.get(0);
-
-            method = new PostMethod(url);
+            url = urlList.getFirst();
 
             final String json = convertPathsToJson(lsmPathSet);
-            method.setRequestEntity(new StringRequestEntity(json, "application/json", StandardCharsets.UTF_8.name()));
+            final HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                    .build();
 
-            responseCode = httpClient.executeMethod(method);
+            final HttpResponse<String> response = HttpClientUtil.send(request, HttpResponse.BodyHandlers.ofString());
+            responseCode = response.statusCode();
 
-            final String responseBody = method.getResponseBodyAsString();
+            final String responseBody = response.body();
             final String logMessage = "submitLaunchRequest: " + responseCode + " returned for " + url +
                                       " with response body " + responseBody;
             if (responseCode == HttpURLConnection.HTTP_CREATED) {
@@ -297,11 +272,7 @@ public class JacsLsmPipelinesPlugin
             }
 
         } catch (Exception e) {
-            LOG.error("failed to submit launch request for " + url, e);
-        } finally {
-            if (method != null) {
-                method.releaseConnection();
-            }
+            LOG.error("failed to submit launch request for {}", url, e);
         }
 
     }

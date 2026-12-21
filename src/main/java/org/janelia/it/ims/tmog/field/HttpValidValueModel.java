@@ -12,6 +12,9 @@ import com.jayway.jsonpath.JsonPath;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,9 +22,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.commons.digester.Digester;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.logging.log4j.Logger;
+import org.janelia.it.utils.HttpClientUtil;
 import org.janelia.it.utils.StringUtil;
 
 /**
@@ -119,7 +121,7 @@ public class HttpValidValueModel
 
         final String trimmedContentType = responseContentType == null ? "" : responseContentType.trim();
         final boolean isJson = "application/json".equals(trimmedContentType);
-        if ((trimmedContentType.length() > 0) && (! isJson)) {
+        if ((!trimmedContentType.isEmpty()) && (! isJson)) {
             throw new IllegalArgumentException(
                     "Content type must be application/json or empty (for xml).  " +
                     "Please check the configuration for the '" +
@@ -189,18 +191,18 @@ public class HttpValidValueModel
         InputStream responseStream = null;
 
         int responseCode;
-        GetMethod method = new GetMethod(serviceUrl);
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(serviceUrl)).GET().build();
         try {
-            HttpClient httpClient = new HttpClient();
-            LOG.info("sending GET " + serviceUrl);
-            responseCode = httpClient.executeMethod(method);
+            LOG.info("sending GET {}", serviceUrl);
+            final HttpResponse<InputStream> response =
+                    HttpClientUtil.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            responseStream = response.body();
+            responseCode = response.statusCode();
             if (responseCode != HttpURLConnection.HTTP_OK) {
                 throw new IllegalStateException(
                         "HTTP request failed with response code " +
                         responseCode + ".  " + getServiceUrlErrorContext());
             }
-
-            responseStream = method.getResponseBodyAsStream();
 
             if (isJson) {
                 parseJsonStream(responseStream);
@@ -225,11 +227,9 @@ public class HttpValidValueModel
                               "ignoring error", e);
                 }
             }
-            method.releaseConnection();
         }
 
-        LOG.info("retrieved " + this.size() +
-                 " results for " + serviceUrl);
+        LOG.info("retrieved {} results for {}", this.size(), serviceUrl);
 
         // add any static values to the end of the list
         for (ValidValue value : staticValues) {

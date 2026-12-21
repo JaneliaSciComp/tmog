@@ -31,7 +31,7 @@
     <dependencyManagement>
         <dependencies>
             <!--
-              commons-digester 1.8 and commons-httpclient 3.1 both bring in commons-logging.
+              commons-digester 1.8 brings in commons-logging (used directly by the copied-in loci code).
               Pin the 1.1 version that the Gradle build resolved, and drop the log4j 1.x, logkit,
               avalon, and servlet-api jars that the 1.1 pom lists as required by mistake
               (fixed in commons-logging 1.1.1).  tmog does not use any of them.
@@ -86,16 +86,10 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- declared before commons-httpclient so its commons-logging version wins (see dependencyManagement) -->
         <dependency>
             <groupId>commons-digester</groupId>
             <artifactId>commons-digester</artifactId>
             <version>1.8</version>
-        </dependency>
-        <dependency>
-            <groupId>commons-httpclient</groupId>
-            <artifactId>commons-httpclient</artifactId>
-            <version>3.1</version>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>
