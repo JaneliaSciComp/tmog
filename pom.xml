@@ -124,9 +124,17 @@
             <version>${log4j.version}</version>
         </dependency>
         <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>5.1.22</version>
+            <!-- stay on 8.x: SAGE dev and prod run MySQL 5.7.41, and 9.x needs MySQL 8.0 or newer -->
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.4.0</version>
+            <exclusions>
+                <!-- only needed by the X DevAPI (com.mysql.cj.xdevapi), not by JDBC -->
+                <exclusion>
+                    <groupId>com.google.protobuf</groupId>
+                    <artifactId>protobuf-java</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>net.java.dev.glazedlists</groupId>
