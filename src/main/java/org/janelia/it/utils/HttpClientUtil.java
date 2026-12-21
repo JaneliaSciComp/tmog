@@ -15,8 +15,8 @@ import java.net.http.HttpResponse;
 
 /**
  * Shared HTTP client for tmog's web service requests.
- * <br/>
- * The client is configured to behave like the commons-httpclient 3.1
+ *
+ * <p>The client is configured to behave like the commons-httpclient 3.1
  * defaults it replaces: HTTP/1.1 only (no HTTP/2 upgrade attempts),
  * redirects followed, and no request timeout.
  * The client is thread safe, so all plug-ins and models share it.

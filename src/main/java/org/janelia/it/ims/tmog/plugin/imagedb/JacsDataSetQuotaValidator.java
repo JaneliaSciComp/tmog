@@ -36,17 +36,17 @@ import org.janelia.it.utils.HttpClientUtil;
 /**
  * This validator queries the JFS storage quota service to prevent processing
  * of samples for JACS data sets that have exceeded storage limits.
- * <br/>
- * Since this validation is nice-to-have (and not critical), any connection or data issues
+ *
+ * <p>Since this validation is nice-to-have (and not critical), any connection or data issues
  * with the quota service are simply logged.
  * Validation only fails (or warns) when a successfully parsed quota service response
  * indicates a quota has been exceeded (or is close to being exceeded).
- * <br/>
- * To reduce network traffic, quota service responses are cached for a default period of one hour.
- * <br/>
- * NOTE:
- * <br/>
- * The quota service expects requests to contain a subject name instead of
+ *
+ * <p>To reduce network traffic, quota service responses are cached for a default period of one hour.
+ *
+ * <p>NOTE:
+ *
+ * <p>The quota service expects requests to contain a subject name instead of
  * a data set. This validator maps data sets to subject names based upon the
  * JACS convention of prefixing data set names with the owner's subject name
  * (e.g. the subject name for data set 'nerna_polarity_case_3' is 'nerna').
