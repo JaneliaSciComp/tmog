@@ -3,7 +3,8 @@
 ### Install Git, Java, and Maven
 
 1. Install Git: [https://www.atlassian.com/git/tutorials/install-git](https://www.atlassian.com/git/tutorials/install-git)
-2. Install a Java 8 (or later) JDK, e.g. from [https://adoptium.net/](https://adoptium.net/).
+2. Install a Java 21 JDK, e.g. from [https://adoptium.net/](https://adoptium.net/).
+   With [SDKMAN!](https://sdkman.io/), run `sdk env install` in the repository to get the version listed in `.sdkmanrc`.
 3. Install Maven version 3.6.3 or later: [https://maven.apache.org/install.html](https://maven.apache.org/install.html)
 
 
