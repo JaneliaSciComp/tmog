@@ -1,0 +1,2 @@
+# keep shell scripts LF on Windows checkouts (the CI Windows runner runs them with bash)
+*.sh text eol=lf

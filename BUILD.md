@@ -44,6 +44,40 @@ java -jar target/tmog-<version>-dev.jar [config.xml]
 
 Without a config file argument (or with `select_config`), you are asked to choose one.
 
+### Package and Deploy
+
+Users run tmog from app images (the application plus a bundled Java runtime, so no Java install is needed)
+on the shared drive.  The images are built with `jpackage` by the [app images](.github/workflows/app-images.yml)
+GitHub Actions workflow, which runs on macOS (Apple Silicon) and Windows because `jpackage` can only build
+for the platform it runs on.  The workflow runs for pull requests, `v*` tags, and on demand
+(Actions tab → app images → Run workflow).
+
+This repository is public, so the workflow images contain the dev jar.  The deploy script swaps in the prod jar
+(production SAGE settings) on your Mac before copying the images to the shared drive:
+
+```bash
+# on a Mac, in a checkout of the commit the workflow built
+mvn clean package            # builds target/tmog-<version>-prod.jar
+gh run list --workflow app-images.yml --limit 5      # find the run id
+
+src/packaging/deploy-app-images.sh <run-id> /groups/flylight/flylight/tmog /groups/projtechres/projtechres/tmog
+```
+
+The script asks for confirmation, then copies the images to `<deploy-root>/deploy/app/<date>` on
+`c13u01.int.janelia.org` and replaces `<deploy-root>/deploy/app/current` with that copy:
+
+```
+<deploy-root>/deploy/app/current/mac/tmog.app         (started by the per-config Mac launchers)
+<deploy-root>/deploy/app/current/windows/tmog.exe
+```
+
+To try an image locally without the workflow, build one for your own platform:
+
+```bash
+src/packaging/build-app-image.sh target/tmog-<version>-dev.jar target/app-image
+open target/app-image/image/tmog.app --args "$PWD/src/main/resources/transmogrifier_config.xml"
+```
+
 ### Regenerate Configuration Files
 
 The lab configuration files `src/main/resources/transmogrifier_config_*.xml` are generated from
