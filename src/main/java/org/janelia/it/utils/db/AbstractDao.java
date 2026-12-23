@@ -7,8 +7,12 @@
 
 package org.janelia.it.utils.db;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 import org.apache.logging.log4j.LogManager;
@@ -24,11 +28,32 @@ import org.janelia.it.utils.security.StringEncrypter;
 public abstract class AbstractDao {
 
     /**
+     * Name of the system property that identifies the directory containing database properties files.
+     * When set, it overrides the configuration file based locations (see {@link #setConfigurationDirectory}).
+     */
+    public static final String PROPERTIES_DIRECTORY_PROPERTY = "tmog.db.properties.dir";
+
+    /** Directory of the loaded configuration file (null until a file based configuration is loaded). */
+    private static volatile File configurationDirectory = null;
+
+    /**
+     * Identifies the directory of the loaded configuration file.
+     * Database properties files (e.g. sage.properties) are looked for in this directory
+     * and then in its parent directory, so that they can be kept out of the application
+     * (and out of directories that get replaced when configuration files are deployed).
+     *
+     * @param  directory  directory of the loaded configuration file.
+     */
+    public static void setConfigurationDirectory(File directory) {
+        configurationDirectory = directory;
+    }
+
+    /**
      * The manager used to establish connections with the database.
      */
-    private DbManager dbManager;
+    private final DbManager dbManager;
 
-    private String dbConfigurationKey;
+    private final String dbConfigurationKey;
 
     /**
      * Constructs a dao using the default manager and configuration.
@@ -71,7 +96,45 @@ public abstract class AbstractDao {
     }
 
     /**
-     * Utility to load database properties from classpath.
+     * @param  dbConfigurationKey  the key for loading database configuration information.
+     *
+     * @return the database properties file for the specified key.
+     *
+     * @throws ExternalSystemException
+     *   if the file cannot be found.
+     */
+    public static File findPropertiesFile(String dbConfigurationKey)
+            throws ExternalSystemException {
+
+        final String fileName = dbConfigurationKey + ".properties";
+
+        final List<File> candidates = new ArrayList<>();
+        final String overrideDirectory = System.getProperty(PROPERTIES_DIRECTORY_PROPERTY);
+        if (overrideDirectory != null) {
+            candidates.add(new File(overrideDirectory, fileName));
+        } else if (configurationDirectory != null) {
+            candidates.add(new File(configurationDirectory, fileName));
+            final File parentDirectory = configurationDirectory.getParentFile();
+            if (parentDirectory != null) {
+                candidates.add(new File(parentDirectory, fileName));
+            }
+        }
+
+        for (final File candidate : candidates) {
+            if (candidate.isFile()) {
+                return candidate;
+            }
+        }
+
+        final String searched = candidates.isEmpty() ? "" : "  Looked for " + candidates + ".";
+        throw new ExternalSystemException(
+                "Cannot find the " + dbConfigurationKey + " database settings file " + fileName + "." + searched +
+                "  Put " + fileName + " in the configuration file's directory (or its parent directory), " +
+                "or start tmog with -D" + PROPERTIES_DIRECTORY_PROPERTY + "=<directory containing " + fileName + ">.");
+    }
+
+    /**
+     * Utility to load database properties from the file found by {@link #findPropertiesFile}.
      *
      * @param  dbConfigurationKey  the key for loading database
      *                             configuration information.
@@ -83,21 +146,21 @@ public abstract class AbstractDao {
      */
     public static Properties loadDatabaseProperties(String dbConfigurationKey)
             throws ExternalSystemException {
-        Properties props = new Properties();
-        final String propFileName = "/" + dbConfigurationKey + ".properties";
-        InputStream dbIn = AbstractDao.class.getResourceAsStream(propFileName);
-        try {
+        final File propertiesFile = findPropertiesFile(dbConfigurationKey);
+        final Properties props = new Properties();
+        try (final InputStream dbIn = new FileInputStream(propertiesFile)) {
             props.load(dbIn);
         } catch (Exception e) {
             throw new ExternalSystemException(
                     "Failed to load " + dbConfigurationKey +
-                    " configuration properties.",
+                    " configuration properties from " + propertiesFile.getAbsolutePath() + ".",
                     e);
         }
+        LOG.info("loadDatabaseProperties: loaded {} properties from {}", dbConfigurationKey, propertiesFile);
 
         String passwordKey = "db." + dbConfigurationKey + ".password";
         String encryptedPassword = props.getProperty(passwordKey);
-        if ((encryptedPassword != null) && (encryptedPassword.length() > 0)) {
+        if ((encryptedPassword != null) && (! encryptedPassword.isEmpty())) {
             try {
                 StringEncrypter encrypter =
                         new StringEncrypter(

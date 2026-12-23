@@ -76,3 +76,6 @@ build/**
 transmogrifierSyslog.log
 # Maven
 target/
+
+# local development database settings (see "Database Settings" in BUILD.md)
+src/main/resources/sage.properties

@@ -24,9 +24,6 @@
         <tmog.main.class>org.janelia.it.ims.tmog.JaneliaTransmogrifier</tmog.main.class>
         <tmog.module.name>org.janelia.tmog</tmog.module.name>
 
-        <!-- production SAGE credentials, see the prod profile below -->
-        <tmog.prod.sage.properties>${user.home}/ssl/code-cert/2018/sage.properties</tmog.prod.sage.properties>
-
         <log4j.version>2.26.1</log4j.version>
     </properties>
 
@@ -144,6 +141,16 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <!-- local development credentials; tmog reads sage.properties from outside the jar -->
+                    <exclude>sage.properties</exclude>
+                </excludes>
+            </resource>
+        </resources>
+
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -169,6 +176,12 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.7.0</version>
+                    <configuration>
+                        <systemPropertyVariables>
+                            <!-- the database tests read the local (untracked) development sage.properties -->
+                            <tmog.db.properties.dir>${project.basedir}/src/main/resources</tmog.db.properties.dir>
+                        </systemPropertyVariables>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -241,8 +254,8 @@
 
             <!--
               Builds target/tmog-<version>-dev.jar: tmog plus all of its compile-scope dependencies
-              in one runnable jar, using the development sage.properties and log4j2.xml.
-              The prod profile adds target/tmog-<version>-prod.jar.
+              in one runnable jar.  It contains no database credentials; see AbstractDao for how
+              sage.properties is found at runtime.
             -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -332,162 +345,5 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <!--
-          Production build: adds target/tmog-<version>-prod.jar, which is the dev jar with
-            - the lab specific transmogrifier_config_*.xml files left out,
-            - the production SAGE url, username, and password from ${tmog.prod.sage.properties},
-            - syslog logging turned on (src/main/prod-resources/log4j2.xml).
-          Turned on automatically when the production SAGE properties file exists, or with -Pprod.
-        -->
-        <profile>
-            <id>prod</id>
-            <activation>
-                <file>
-                    <exists>${user.home}/ssl/code-cert/2018/sage.properties</exists>
-                </file>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>properties-maven-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>read-prod-sage-properties</id>
-                                <phase>initialize</phase>
-                                <goals>
-                                    <goal>read-project-properties</goal>
-                                </goals>
-                                <configuration>
-                                    <files>
-                                        <file>${tmog.prod.sage.properties}</file>
-                                    </files>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-enforcer-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>require-prod-sage-properties</id>
-                                <phase>initialize</phase>
-                                <goals>
-                                    <goal>enforce</goal>
-                                </goals>
-                                <configuration>
-                                    <rules>
-                                        <requireProperty>
-                                            <property>db.sage.url</property>
-                                            <message>db.sage.url is missing in ${tmog.prod.sage.properties}</message>
-                                        </requireProperty>
-                                        <requireProperty>
-                                            <property>db.sage.username</property>
-                                            <message>db.sage.username is missing in ${tmog.prod.sage.properties}</message>
-                                        </requireProperty>
-                                        <requireProperty>
-                                            <property>db.sage.password</property>
-                                            <message>db.sage.password is missing in ${tmog.prod.sage.properties}</message>
-                                        </requireProperty>
-                                    </rules>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-resources-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>prod-resources</id>
-                                <phase>prepare-package</phase>
-                                <goals>
-                                    <goal>copy-resources</goal>
-                                </goals>
-                                <configuration>
-                                    <outputDirectory>${project.build.directory}/prod-resources</outputDirectory>
-                                    <resources>
-                                        <resource>
-                                            <directory>src/main/prod-resources</directory>
-                                            <includes>
-                                                <include>sage.properties</include>
-                                            </includes>
-                                            <filtering>true</filtering>
-                                        </resource>
-                                        <resource>
-                                            <directory>src/main/prod-resources</directory>
-                                            <includes>
-                                                <include>log4j2.xml</include>
-                                            </includes>
-                                            <filtering>false</filtering>
-                                        </resource>
-                                    </resources>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-shade-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>prod-jar</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>shade</goal>
-                                </goals>
-                                <configuration>
-                                    <shadedClassifierName>prod</shadedClassifierName>
-                                    <filters combine.children="append">
-                                        <filter>
-                                            <artifact>${project.groupId}:${project.artifactId}</artifact>
-                                            <excludes>
-                                                <exclude>transmogrifier_config_*.xml</exclude>
-                                                <exclude>sage.properties</exclude>
-                                                <exclude>log4j2.xml</exclude>
-                                            </excludes>
-                                        </filter>
-                                    </filters>
-                                    <transformers>
-                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-                                        <!-- keep one copy of the Apache license, and merge the dependencies' NOTICE files -->
-                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer"/>
-                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheNoticeResourceTransformer">
-                                            <addHeader>false</addHeader>
-                                        </transformer>
-                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                            <mainClass>${tmog.main.class}</mainClass>
-                                            <manifestEntries>
-                                                <Application-Name>Janelia Transmogrifier</Application-Name>
-                                                <Automatic-Module-Name>${tmog.module.name}</Automatic-Module-Name>
-                                                <Implementation-Title>org.janelia.it.ims.tmog</Implementation-Title>
-                                                <Implementation-Version>${project.version}</Implementation-Version>
-                                                <!-- log4j-api (and others) have Java 9+ classes under META-INF/versions -->
-                                                <Multi-Release>true</Multi-Release>
-                                            </manifestEntries>
-                                        </transformer>
-                                        <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
-                                            <resource>sage.properties</resource>
-                                            <file>${project.build.directory}/prod-resources/sage.properties</file>
-                                        </transformer>
-                                        <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
-                                            <resource>log4j2.xml</resource>
-                                            <file>${project.build.directory}/prod-resources/log4j2.xml</file>
-                                        </transformer>
-                                    </transformers>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 
 </project>

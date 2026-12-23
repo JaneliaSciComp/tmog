@@ -1,0 +1,16 @@
+# SAGE database settings for tmog.  These are kept out of the tmog jar and the git repository.
+#
+# Copy this file to sage.properties and fill in the values:
+#   - development: src/main/resources/sage.properties (next to the config files; ignored by git)
+#   - production:  in the directory of the deployed config files, or its parent directory
+#                  (see "Package and Deploy" in BUILD.md); readable by tmog users only
+#
+# The password value must be encrypted with:
+#   java -cp target/tmog-<version>-dev.jar org.janelia.it.utils.security.StringEncrypter '<password>'
+# (this only obscures the password, the key is in the source code)
+
+db.sage.driver_class=com.mysql.cj.jdbc.Driver
+db.sage.url=jdbc:mysql://<host>:3306/sage
+db.sage.username=<username>
+db.sage.password=<encrypted password>
+db.sage.schema=

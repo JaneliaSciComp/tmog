@@ -46,7 +46,7 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
     private static final Logger LOG =
             org.apache.logging.log4j.LogManager.getLogger(JaneliaTransmogrifier.class);
 
-    private static String version = JaneliaTransmogrifier.class.getPackage().getImplementationVersion();
+    private static final String version = JaneliaTransmogrifier.class.getPackage().getImplementationVersion();
 
     /**
      * @return the current version of this application.
@@ -58,7 +58,7 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
     /**
      * Set up a thread pool to limit the number of concurrent
      * session tasks running at any given time.
-     *
+     * <p>
      * This pool was introduced to work around issues with large
      * numbers of concurrent transfers to Samba file shares.
      * These transfers would timeout and litter the file system with
@@ -93,6 +93,7 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
 
         try {
             final URL configUrl = ConfigurationLoader.getConfigUrl(configResource);
+            ConfigurationLoader.useConfigurationDirectory(configUrl);
             final ConfigurationLoader loader = new ConfigurationLoader(configUrl, this);
             loader.execute();
         } catch (Exception e) {

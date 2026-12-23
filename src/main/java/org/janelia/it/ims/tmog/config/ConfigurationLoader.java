@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,7 @@ import javax.swing.WindowConstants;
 
 import org.apache.commons.digester.Digester;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.config.Configurator;
 import org.janelia.it.ims.tmog.JaneliaTransmogrifier;
 import org.janelia.it.ims.tmog.config.output.OutputDirectoryConfiguration;
 import org.janelia.it.ims.tmog.config.output.Path;
@@ -65,6 +67,7 @@ import org.janelia.it.ims.tmog.target.XmlTargetDataFile;
 import org.janelia.it.ims.tmog.view.component.NarrowOptionPane;
 import org.janelia.it.ims.tmog.view.component.ProgressPanel;
 import org.janelia.it.utils.PathUtil;
+import org.janelia.it.utils.db.AbstractDao;
 import org.xml.sax.SAXException;
 
 /**
@@ -76,14 +79,14 @@ import org.xml.sax.SAXException;
 public class ConfigurationLoader
         extends SwingWorker<TransmogrifierConfiguration, String> {
 
-    private URL configUrl;
-    private TransmogrifierConfiguration config;
-    private ConfigurationLoadCompletionHandler completionHandler;
+    private final URL configUrl;
+    private final TransmogrifierConfiguration config;
+    private final ConfigurationLoadCompletionHandler completionHandler;
 
     private Exception loadFailure;
 
-    private JFrame progressFrame;
-    private ProgressPanel progressPanel;
+    private final JFrame progressFrame;
+    private final ProgressPanel progressPanel;
 
     /**
      * Sets up the loader for processing.
@@ -328,15 +331,13 @@ public class ConfigurationLoader
             double percentComplete;
             for (Object element : parsedList) {
                 elementCount++;
-                if (element instanceof ProjectConfiguration) {
-                    ProjectConfiguration pConfig = (ProjectConfiguration) element;
+                if (element instanceof final ProjectConfiguration pConfig) {
                     publish("loading '" + pConfig.getName() + "' configuration");
                     pConfig.setLoader(this);
                     pConfig.initializeAndVerify();
                     config.addProjectConfiguration(pConfig);
-                } else if (element instanceof GlobalConfiguration) {
+                } else if (element instanceof final GlobalConfiguration globalConfiguration) {
                     publish("loading global configuration");
-                    GlobalConfiguration globalConfiguration = (GlobalConfiguration) element;
                     globalConfiguration.verify(JaneliaTransmogrifier.getVersion());
                     config.setGlobalConfiguration(globalConfiguration);
                 }
@@ -463,6 +464,47 @@ public class ConfigurationLoader
         return configUrl;
     }
 
+    /**
+     * Uses the directory of a file based configuration for the files that are kept out of the application:
+     * database settings (e.g. sage.properties, see {@link AbstractDao#findPropertiesFile}) and
+     * an optional log4j2.xml logging configuration.  Both are looked for in the configuration file's
+     * directory and then in its parent directory.
+     *
+     * @param  configUrl  URL of the configuration file being loaded.
+     */
+    public static void useConfigurationDirectory(URL configUrl) {
+
+        if (! "file".equals(configUrl.getProtocol())) {
+            LOG.info("useConfigurationDirectory: {} is not a file, so database settings are only found with -D{}",
+                     configUrl, AbstractDao.PROPERTIES_DIRECTORY_PROPERTY);
+            return;
+        }
+
+        final File configDirectory;
+        try {
+            configDirectory = new File(configUrl.toURI()).getAbsoluteFile().getParentFile();
+        } catch (URISyntaxException | IllegalArgumentException e) {
+            LOG.warn("useConfigurationDirectory: cannot determine directory of {}", configUrl, e);
+            return;
+        }
+
+        AbstractDao.setConfigurationDirectory(configDirectory);
+
+        final List<File> loggingConfigCandidates = new ArrayList<>();
+        loggingConfigCandidates.add(new File(configDirectory, LOGGING_CONFIG_FILE_NAME));
+        if (configDirectory.getParentFile() != null) {
+            loggingConfigCandidates.add(new File(configDirectory.getParentFile(), LOGGING_CONFIG_FILE_NAME));
+        }
+
+        for (final File loggingConfig : loggingConfigCandidates) {
+            if (loggingConfig.isFile()) {
+                LOG.info("useConfigurationDirectory: switching logging configuration to {}", loggingConfig);
+                Configurator.reconfigure(loggingConfig.toURI());
+                break;
+            }
+        }
+    }
+
     public static void showConfigurationErrorDialog(Component parentWindow,
                                                     Exception failure) {
         NarrowOptionPane.showMessageDialog(parentWindow,
@@ -515,6 +557,9 @@ public class ConfigurationLoader
 
         return selectedFile;
     }
+
+    /** Name of the optional logging configuration file kept with the configuration file. */
+    private static final String LOGGING_CONFIG_FILE_NAME = "log4j2.xml";
 
     private static final Logger LOG = org.apache.logging.log4j.LogManager.getLogger(ConfigurationLoader.class);
 }

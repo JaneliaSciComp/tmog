@@ -26,15 +26,24 @@ mvn clean package
 
 # creates:
 #   target/tmog-<version>.jar        tmog classes only
-#   target/tmog-<version>-dev.jar    runnable, with all dependencies and the development SAGE settings
-#   target/tmog-<version>-prod.jar   runnable, with the production SAGE settings and syslog logging
+#   target/tmog-<version>-dev.jar    runnable, with all dependencies (and no database credentials)
 ```
-
-The prod jar is only built when `~/ssl/code-cert/2018/sage.properties` exists
-(it provides the production `db.sage.url`, `db.sage.username`, and `db.sage.password`).
 
 Some tests connect to the SAGE development database and to Janelia web services,
 so they need access to the Janelia network.  Use `mvn clean package -DskipTests` to build without them.
+
+### Database Settings
+
+The SAGE database settings (url, username, encrypted password) are kept out of the jar and the
+git repository.  tmog reads them from a `sage.properties` file in the directory of the config file
+it opens, or in that directory's parent.  Starting tmog with `-Dtmog.db.properties.dir=<directory>`
+overrides that location.  If no file is found, the SAGE plugins report an error when they start.
+A `log4j2.xml` found in the same places replaces the logging configuration in the jar.
+
+For development, create `src/main/resources/sage.properties` (ignored by git) from
+[sage.properties.template](src/packaging/deploy-config/sage.properties.template) with the
+development database settings.  The configs in `src/main/resources` find it there, and the tests
+read it through the `tmog.db.properties.dir` setting in [pom.xml](pom.xml).
 
 ### Launch Application
 
@@ -52,13 +61,10 @@ GitHub Actions workflow, which runs on macOS (Apple Silicon) and Windows because
 for the platform it runs on.  The workflow runs for pull requests, `v*` tags, and on demand
 (Actions tab → app images → Run workflow).
 
-This repository is public, so the workflow images contain the dev jar.  The deploy script swaps in the prod jar
-(production SAGE settings) on your Mac before copying the images to the shared drive:
+The images contain no database credentials, so they are deployed as built:
 
 ```bash
-# on a Mac, in a checkout of the commit the workflow built
-mvn clean package            # builds target/tmog-<version>-prod.jar
-gh run list --workflow app-images.yml --limit 5      # find the run id
+gh run list --repo JaneliaSciComp/tmog --workflow app-images.yml --limit 5      # find the run id
 
 src/packaging/deploy-app-images.sh <run-id> /groups/flylight/flylight/tmog /groups/projtechres/projtechres/tmog
 ```
@@ -69,6 +75,14 @@ The script asks for confirmation, then copies the images to `<deploy-root>/deplo
 ```
 <deploy-root>/deploy/app/current/mac/tmog.app         (started by the per-config Mac launchers)
 <deploy-root>/deploy/app/current/windows/tmog.exe
+```
+
+The production database settings and logging configuration are deployed by hand, once, next to the
+deployed config files (in the config directory or its parent, which is not replaced when configs are deployed):
+
+```
+<deploy-root>/deploy/config/sage.properties    production settings, see sage.properties.template; readable by tmog users only
+<deploy-root>/deploy/config/log4j2.xml         copy of src/packaging/deploy-config/log4j2.xml (adds syslog logging)
 ```
 
 To try an image locally without the workflow, build one for your own platform:

@@ -7,8 +7,8 @@
 # (.github/workflows/app-images.yml) runs this on macOS (Apple Silicon) and Windows runners.
 # It also works locally on a Mac for testing.
 #
-# The image contains the jar it is given (normally the dev jar, which has no production credentials).
-# src/packaging/deploy-app-images.sh swaps in the prod jar before deploying.
+# The image contains no database credentials: tmog reads sage.properties from the directory of the
+# config file it opens (see AbstractDao), so the same image is used for development and production.
 #
 # usage: build-app-image.sh <tmog-jar> <output-dir>
 

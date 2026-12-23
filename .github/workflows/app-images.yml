@@ -1,8 +1,8 @@
 # Builds the tmog app images (application + bundled Java runtime) for macOS (Apple Silicon) and Windows.
 #
 # jpackage can only build for the platform it runs on, so each platform gets its own runner.
-# The images contain the dev jar (no production credentials, this repository is public);
-# src/packaging/deploy-app-images.sh swaps in the prod jar before deploying.  See BUILD.md.
+# The images contain no database credentials (this repository is public): tmog reads sage.properties
+# from the directory of the config file it opens.  See BUILD.md.
 
 name: app images
 
