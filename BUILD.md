@@ -91,6 +91,27 @@ deployed config files (in the config directory or its parent, which is not repla
 <deploy-root>/deploy/config/log4j2.xml         copy of src/packaging/deploy-config/log4j2.xml (adds syslog logging)
 ```
 
+### Deploy Config Files
+
+Edit the `deployConfig` calls at the bottom of `src/packaging/deploy-configs.sh`, then run it.
+It copies config files from `src/main/resources` to `<deploy-root>/deploy/config/<date>` and, when config names
+are given, replaces `<deploy-root>/deploy/config/current` with them.
+
+`src/packaging/deploy-tmog-configs.sh` runs on the server (a copy lives in `/groups/scicompsoft/home/trautmane/bin`).
+It copies the flylight and projtechres configs from a dated directory under the central
+`/groups/scicompsoft/home/trautmane/tmog` root to `/groups/flylight/flylight/tmog/config`.
+Configs opened from there find `sage.properties` and `log4j2.xml` in that `config` directory or in
+`/groups/flylight/flylight/tmog`, not in `deploy/config`.
+
+### Mac Launchers
+
+`src/packaging/mac-launcher/tmog_flylight_flip.app` is an Automator application that runs
+`open <deploy-dir>/app/current/mac/tmog.app --args <deploy-dir>/config/current/transmogrifier_config_<config>.xml`
+with `DEPLOY_DIR=/Volumes/flylight/tmog/deploy` and `CONFIG=flylight_flip`.
+To make a launcher for another config or lab, copy it, open the copy in Automator, and change those two values.
+
+### Try an Image Locally
+
 To try an image locally without the workflow, build one for your own platform:
 
 ```bash

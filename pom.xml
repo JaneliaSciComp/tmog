@@ -319,8 +319,7 @@
               Not part of the normal build, run it with:
                 mvn test-compile exec:java@build-config
               ConfigTemplateBuilderTest fails the build if a committed config does not match its template.
-              To deploy configs afterwards, run src/module_build/scripts/04_deploy_config.sh
-              (on a Mac with GNU coreutils first in PATH, as the old Gradle deployConfig task did).
+              To deploy configs afterwards, run src/packaging/deploy-configs.sh (see BUILD.md).
             -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>

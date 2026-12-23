@@ -1,4 +1,11 @@
 #!/bin/bash
+#
+# Deploys transmogrifier config files from src/main/resources to <deploy-root>/deploy/config/<date> on the
+# deploy host.  When config names are given, <deploy-root>/deploy/config/current is replaced with them.
+# Uncomment or edit the deployConfig calls at the bottom before running.
+#
+# The database settings (sage.properties) and log4j2.xml live in <deploy-root>/deploy/config, the parent
+# of the replaced directories, so deploying configs does not touch them (see BUILD.md).
 
 DEPLOY_HOST="c13u01.int.janelia.org"
 
@@ -6,7 +13,7 @@ set -e
 
 ABSOLUTE_SCRIPT=$(realpath "$0" 2>/dev/null || readlink -f "$0")
 SCRIPTS_DIR=$(dirname ${ABSOLUTE_SCRIPT})
-SRC_RESOURCES_DIR=$(realpath "${SCRIPTS_DIR}"/../../main/resources 2>/dev/null || readlink -f "${SCRIPTS_DIR}"/../../main/resources)
+SRC_RESOURCES_DIR=$(realpath "${SCRIPTS_DIR}"/../main/resources 2>/dev/null || readlink -f "${SCRIPTS_DIR}"/../main/resources)
 
 DATE_TAG=`date +"%Y%m%d_%H%M%S"`
 
