@@ -28,26 +28,16 @@
     </properties>
 
     <dependencies>
-        <!--
-          JAXB was removed from the JDK in Java 11.  These are the last releases that keep the
-          javax.xml.bind package names (3.x and later use jakarta.xml.bind).
-        -->
+        <!-- JAXB (jakarta.xml.bind) for the data file plugin; it was removed from the JDK in Java 11 -->
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
             <artifactId>jakarta.xml.bind-api</artifactId>
-            <version>2.3.3</version>
-            <exclusions>
-                <!-- the same javax.activation classes are in jakarta.activation, which jaxb-runtime brings -->
-                <exclusion>
-                    <groupId>jakarta.activation</groupId>
-                    <artifactId>jakarta.activation-api</artifactId>
-                </exclusion>
-            </exclusions>
+            <version>4.0.6</version>
         </dependency>
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
-            <version>2.3.9</version>
+            <version>4.0.10</version>
             <scope>runtime</scope>
         </dependency>
 
@@ -77,22 +67,40 @@
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.7</version>
+            <version>2.15.0</version>
         </dependency>
         <dependency>
             <groupId>com.jayway.jsonpath</groupId>
             <artifactId>json-path</artifactId>
-            <version>2.9.0</version>
+            <version>2.10.0</version>
+        </dependency>
+        <!-- json-path 2.10.0 asks for json-smart 2.6.0; 2.6.1 brings asm 9.11.1 (through accessors-smart) -->
+        <dependency>
+            <groupId>net.minidev</groupId>
+            <artifactId>json-smart</artifactId>
+            <version>2.6.1</version>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>com.intellij</groupId>
             <artifactId>forms_rt</artifactId>
             <version>7.0.3</version>
             <exclusions>
-                <!-- only needed by the IntelliJ form compiler, and conflicts with the asm 9 used by json-path -->
+                <!--
+                  tmog only uses the com.intellij.uiDesigner.core layout classes; these are only needed by
+                  the form compiler and form reader packages (asm 3 also conflicts with the asm 9 used by json-smart)
+                -->
                 <exclusion>
                     <groupId>asm</groupId>
                     <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>jdom</groupId>
+                    <artifactId>jdom</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.jgoodies</groupId>
+                    <artifactId>forms</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -114,7 +122,10 @@
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <!-- stay on 8.x: SAGE dev and prod run MySQL 5.7.41, and 9.x needs MySQL 8.0 or newer -->
+            <!--
+              stay on 8.4.0 (the only 8.4 release): SAGE dev and prod run MySQL 5.7.41, and 9.x needs MySQL 8.0
+              or newer.  IDE scanners report CVEs for 8.4.0 that can only be fixed by upgrading the servers.
+            -->
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>8.4.0</version>
@@ -135,7 +146,7 @@
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
-            <version>4.12</version>
+            <version>4.13.2</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -148,6 +159,11 @@
                     <!-- local development credentials; tmog reads sage.properties from outside the jar -->
                     <exclude>sage.properties</exclude>
                 </excludes>
+            </resource>
+            <!-- the only filtered resources: the config files in src/main/resources contain ${...} tokens -->
+            <resource>
+                <directory>src/main/filtered-resources</directory>
+                <filtering>true</filtering>
             </resource>
         </resources>
 
