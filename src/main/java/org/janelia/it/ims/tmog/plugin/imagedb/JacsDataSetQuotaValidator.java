@@ -8,10 +8,21 @@
 package org.janelia.it.ims.tmog.plugin.imagedb;
 
 import com.google.gson.Gson;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.janelia.it.ims.tmog.config.PluginConfiguration;
 import org.janelia.it.ims.tmog.field.DataField;
 import org.janelia.it.ims.tmog.field.StaticDataModel;
@@ -20,30 +31,22 @@ import org.janelia.it.ims.tmog.plugin.ExternalSystemException;
 import org.janelia.it.ims.tmog.plugin.PluginDataRow;
 import org.janelia.it.ims.tmog.plugin.PropertyTokenList;
 import org.janelia.it.ims.tmog.plugin.SimpleRowValidator;
-
-import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.janelia.it.utils.HttpClientUtil;
 
 /**
  * This validator queries the JFS storage quota service to prevent processing
  * of samples for JACS data sets that have exceeded storage limits.
  *
- * Since this validation is nice-to-have (and not critical), any connection or data issues
+ * <p>Since this validation is nice-to-have (and not critical), any connection or data issues
  * with the quota service are simply logged.
  * Validation only fails (or warns) when a successfully parsed quota service response
  * indicates a quota has been exceeded (or is close to being exceeded).
  *
- * To reduce network traffic, quota service responses are cached for a default period of one hour.
+ * <p>To reduce network traffic, quota service responses are cached for a default period of one hour.
  *
- * NOTE:
+ * <p>NOTE:
  *
- * The quota service expects requests to contain a subject name instead of
+ * <p>The quota service expects requests to contain a subject name instead of
  * a data set. This validator maps data sets to subject names based upon the
  * JACS convention of prefixing data set names with the owner's subject name
  * (e.g. the subject name for data set 'nerna_polarity_case_3' is 'nerna').
@@ -61,8 +64,6 @@ public class JacsDataSetQuotaValidator
 
     public static final String DEFAULT_DATA_SET_COLUMN_NAME = "Data Set";
     public static final String DEFAULT_SUBJECT_NAME_PATTERN = "^([^_]+)_.*";
-
-    private HttpClient httpClient;
 
     /** Parsed configuration tokens for deriving a row specific URL. */
     private PropertyTokenList urlTokens;
@@ -83,7 +84,7 @@ public class JacsDataSetQuotaValidator
     private long lastCacheAccessTime;
 
     /** Maps data set names to retrieved (cached) quota data. */
-    private Map<String, DataSetQuota> dataSetToQuotaMap;
+    private final Map<String, DataSetQuota> dataSetToQuotaMap;
 
     /**
      * Empty constructor required by {@link org.janelia.it.ims.tmog.config.PluginFactory}.
@@ -92,7 +93,6 @@ public class JacsDataSetQuotaValidator
         this.clearCacheDuration = 60 * 60 * 1000; // one hour
         this.lastCacheAccessTime = System.currentTimeMillis();
         this.dataSetToQuotaMap = new ConcurrentHashMap<>();
-        this.httpClient = new HttpClient();
     }
 
     /**
@@ -171,7 +171,7 @@ public class JacsDataSetQuotaValidator
                 dataSetQuota = getQuota(dataSet);
             } catch (Exception e) {
                 dataSetQuota = UNDEFINED_QUOTA;
-                LOG.warn("failed to validate quota for data set '" + dataSet + "', ignoring error", e);
+                LOG.warn("failed to validate quota for data set '{}', ignoring error", dataSet, e);
             }
 
             dataSetToQuotaMap.put(dataSet, dataSetQuota);
@@ -193,7 +193,7 @@ public class JacsDataSetQuotaValidator
                                        PluginConfiguration config)
             throws ExternalSystemException {
         final String value = config.getProperty(propertyName);
-        if ((value == null) || (value.length() == 0)) {
+        if ((value == null) || (value.isEmpty())) {
             throw new ExternalSystemException(
                     "Failed to initialize JacsDataSetQuotaValidator plugin.  The '" +
                     propertyName + "' property must be defined.");
@@ -219,30 +219,29 @@ public class JacsDataSetQuotaValidator
         final Map<String, DataField> fieldMap = new HashMap<>();
         fieldMap.put(dataSetColumnName, new StaticDataModel(dataSetColumnName, subjectName));
         final List<String> urlList = urlTokens.deriveValues(fieldMap, true);
-        final String url = urlList.get(0);
+        final String url = urlList.getFirst();
 
-        GetMethod method = new GetMethod(url);
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(url)).GET().build();
         try {
 
-            LOG.info("getQuota: sending GET " + url + " for data set '" + dataSet + "'");
+            LOG.info("getQuota: sending GET {} for data set '{}'", url, dataSet);
 
-            int responseCode = httpClient.executeMethod(method);
+            final HttpResponse<String> response = HttpClientUtil.send(request, HttpResponse.BodyHandlers.ofString());
+            int responseCode = response.statusCode();
             if (responseCode != HttpURLConnection.HTTP_OK) {
                 throw new IllegalArgumentException(
                         "HTTP request failed with response code " + responseCode + ".  " + getErrorContext(url));
             }
 
-            dataSetQuota = DataSetQuota.fromJson(method.getResponseBodyAsString());
+            dataSetQuota = DataSetQuota.fromJson(response.body());
 
         } catch (IOException e) {
             throw new IllegalArgumentException("HTTP request failed.  " + getErrorContext(url), e);
         } catch (Exception e) {
             throw new IllegalArgumentException("Failed to parse HTTP response.  " + getErrorContext(url), e);
-        } finally {
-            method.releaseConnection();
         }
 
-        LOG.info("getQuota: retrieved " + dataSetQuota);
+        LOG.info("getQuota: retrieved {}", dataSetQuota);
 
         return dataSetQuota;
     }
@@ -259,7 +258,7 @@ public class JacsDataSetQuotaValidator
     private synchronized void clearCacheIfStale() {
 
         if ((System.currentTimeMillis() - lastCacheAccessTime) > clearCacheDuration) {
-            LOG.info("clearCacheIfStale: clearing cache containing " + dataSetToQuotaMap.size() + " items");
+            LOG.info("clearCacheIfStale: clearing cache containing {} items", dataSetToQuotaMap.size());
             dataSetToQuotaMap.clear();
         }
 
@@ -268,8 +267,8 @@ public class JacsDataSetQuotaValidator
 
     private static class DataSetQuota {
 
-        private String state;
-        private String details;
+        private final String state;
+        private final String details;
         private transient boolean isOldWarning;
 
         public DataSetQuota() {
@@ -308,7 +307,7 @@ public class JacsDataSetQuotaValidator
         }
     }
 
-    private static final Log LOG = LogFactory.getLog(JacsDataSetQuotaValidator.class);
+    private static final Logger LOG = LogManager.getLogger(JacsDataSetQuotaValidator.class);
     private static final Gson GSON = new Gson();
     private static final DataSetQuota UNDEFINED_QUOTA = new DataSetQuota();
 

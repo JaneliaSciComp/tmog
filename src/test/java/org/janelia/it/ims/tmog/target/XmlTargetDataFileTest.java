@@ -7,12 +7,12 @@
 
 package org.janelia.it.ims.tmog.target;
 
+import java.io.ByteArrayInputStream;
+import java.util.List;
+
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
-
-import java.io.ByteArrayInputStream;
-import java.util.List;
 
 /**
  * Tests the {@link XmlTargetDataFile} class.
@@ -67,14 +67,14 @@ public class XmlTargetDataFileTest
                 "    <lineName><![CDATA[line1]]></lineName>\n" +
                 "    <gender><![CDATA[female]]></gender>\n" +
                 "    <lsm>\n" +
-                "      <fileName><![CDATA[settings.gradle]]></fileName>\n" +
+                "      <fileName><![CDATA[BUILD.md]]></fileName>\n" +
                 "      <laminaPresent><![CDATA[true]]></laminaPresent>\n" +
                 "    </lsm>\n" +
                 "    <lsm>\n" +
                 "      <fileName>file-does-not-exist</fileName>\n" +
                 "    </lsm>\n" +
                 "    <lsm>\n" +
-                "      <fileName>build.gradle</fileName>\n" +
+                "      <fileName>pom.xml</fileName>\n" +
                 "      <gender>male</gender>\n" +
                 "    </lsm>\n" +
                 "  </sample>\n" +
@@ -82,7 +82,7 @@ public class XmlTargetDataFileTest
                 "    <lineName>line2</lineName>\n" +
                 "    <gender>male</gender>\n" +
                 "    <lsm>\n" +
-                "      <fileName>settings.gradle</fileName>\n" +
+                "      <fileName>BUILD.md</fileName>\n" +
                 "      <laminaPresent>false</laminaPresent>\n" +
                 "    </lsm>\n" +
                 "  </sample>\n" +

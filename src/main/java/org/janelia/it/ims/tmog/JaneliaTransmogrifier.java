@@ -10,12 +10,13 @@ package org.janelia.it.ims.tmog;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.awt.Toolkit;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.jar.Attributes;
-import java.util.jar.Manifest;
 
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
@@ -25,7 +26,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.plaf.metal.MetalLookAndFeel;
 
-import org.apache.log4j.Logger;
+import org.apache.logging.log4j.Logger;
 import org.janelia.it.ims.tmog.config.ConfigurationException;
 import org.janelia.it.ims.tmog.config.ConfigurationLoadCompletionHandler;
 import org.janelia.it.ims.tmog.config.ConfigurationLoader;
@@ -46,33 +47,44 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
 
     /** The logger for this class. */
     private static final Logger LOG =
-            Logger.getLogger(JaneliaTransmogrifier.class);
+            org.apache.logging.log4j.LogManager.getLogger(JaneliaTransmogrifier.class);
 
-    private static String version = null;
+    /** Classpath resource with the version, written by the Maven build (see the filtered resources in pom.xml). */
+    private static final String VERSION_RESOURCE = "/tmog-version.properties";
+
+    private static final String version = loadVersion();
+
+    /**
+     * @return the version from the jar manifest or, when running from compiled classes (e.g. in an IDE),
+     *         from the version resource written by the build (null if neither is available).
+     */
+    private static String loadVersion() {
+        String loadedVersion = JaneliaTransmogrifier.class.getPackage().getImplementationVersion();
+        if (loadedVersion == null) {
+            try (final InputStream in = JaneliaTransmogrifier.class.getResourceAsStream(VERSION_RESOURCE)) {
+                if (in != null) {
+                    final Properties properties = new Properties();
+                    properties.load(in);
+                    loadedVersion = properties.getProperty("version");
+                }
+            } catch (final IOException e) {
+                LOG.warn("loadVersion: failed to read {}", VERSION_RESOURCE, e);
+            }
+        }
+        return loadedVersion;
+    }
 
     /**
      * @return the current version of this application.
      */
     public static String getVersion() {
-        if (version == null) {
-            final ClassLoader cl = JaneliaTransmogrifier.class.getClassLoader();
-            try {
-                URL url = cl.getResource("META-INF/MANIFEST.MF");
-                @SuppressWarnings("ConstantConditions")
-                Manifest manifest = new Manifest(url.openStream());
-                Attributes mainAttributes = manifest.getMainAttributes();
-                version = mainAttributes.getValue("Implementation-Version");
-            } catch (Exception e) {
-                LOG.warn("failed to determine implementation version", e);
-            }
-        }
         return version;
     }
     
     /**
      * Set up a thread pool to limit the number of concurrent
      * session tasks running at any given time.
-     *
+     * <p>
      * This pool was introduced to work around issues with large
      * numbers of concurrent transfers to Samba file shares.
      * These transfers would timeout and litter the file system with
@@ -107,6 +119,7 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
 
         try {
             final URL configUrl = ConfigurationLoader.getConfigUrl(configResource);
+            ConfigurationLoader.useConfigurationDirectory(configUrl);
             final ConfigurationLoader loader = new ConfigurationLoader(configUrl, this);
             loader.execute();
         } catch (Exception e) {
@@ -154,7 +167,6 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
             frameSizePct = maxPct;
         }
 
-        @SuppressWarnings({"RedundantCast"})
         final double frameSizeFactor = (double) frameSizePct / 100;
         frameSize.height = (int) (screenSize.height * frameSizeFactor);
         frameSize.width = (int) (screenSize.width * frameSizeFactor);
@@ -222,6 +234,7 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
             UIManager.setLookAndFeel(lookAndFeelClassName);
         }
         catch (Exception ex) {
+            //noinspection CallToPrintStackTrace
             ex.printStackTrace();
         }
 

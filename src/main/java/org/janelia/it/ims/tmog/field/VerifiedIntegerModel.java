@@ -44,7 +44,7 @@ public class VerifiedIntegerModel
     public Integer getValueOf(String valueStr) throws NumberFormatException {
         Integer value = null;
         if ((valueStr != null) && (valueStr.length() > 0)) {
-            value = new Integer(valueStr);
+            value = Integer.valueOf(valueStr);
         }
         return value;
     }

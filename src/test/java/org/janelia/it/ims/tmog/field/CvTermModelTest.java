@@ -7,12 +7,14 @@
 
 package org.janelia.it.ims.tmog.field;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * Tests the CvTermModel class.
@@ -45,11 +47,8 @@ public class CvTermModelTest
 
     /**
      * Tests the getFileNameValue method.
-     *
-     * @throws Exception
-     *   if any unexpected errors occur.
      */
-    public void testRetrieveValidValues() throws Exception {
+    public void testRetrieveValidValues() {
         CvTermModel model = new CvTermModel();
         model.setServiceUrl(VECTOR_URL);
 
@@ -58,6 +57,19 @@ public class CvTermModelTest
         final int modelSize = model.getSize();
         assertTrue("empty model built for " + valueOf(model),
                    modelSize > 0);
+
+        final List<ValidValue> xaList = model.getValidValues().stream()
+                .filter(validValue -> "XA".equals(validValue.getValue()))
+                .collect(Collectors.toList());
+
+        assertEquals("incorrect size for list of XA values",
+                     1, xaList.size());
+
+        final ValidValue xaValidValue = xaList.get(0);
+        assertEquals("incorrect XA value",
+                     "XA", xaValidValue.getValue());
+        assertEquals("incorrect XA display name",
+                     "Activation domain with balancer", xaValidValue.getDisplayName());
 
         CvTermModel prefixedModel = new CvTermModel();
         prefixedModel.setServiceUrl(VECTOR_URL);
@@ -70,19 +82,18 @@ public class CvTermModelTest
                      valueOf(prefixedModel),
                      modelSize, prefixedModelSize);
 
-        Map<ValidValue, ValidValue> map =
-                new LinkedHashMap<ValidValue, ValidValue>();
+        Map<ValidValue, ValidValue> map = new LinkedHashMap<>();
         ValidValue value;
         ValidValue prefixedValue;
         String displayName;
         String prefixedDisplayName;
         for (int i = 0; i < modelSize; i++) {
-            value = (ValidValue) model.getElementAt(i);
+            value = model.getElementAt(i);
             map.put(value, value);
         }
 
         for (int i = 0; i < prefixedModelSize; i++) {
-            prefixedValue = (ValidValue) prefixedModel.getElementAt(i);
+            prefixedValue = prefixedModel.getElementAt(i);
             value = map.get(prefixedValue);
             assertNotNull("prefixed value '" + prefixedValue +
                           "' missing from " + map.keySet(),
@@ -101,8 +112,6 @@ public class CvTermModelTest
         return model.getServiceUrl() + ", " + model.isDisplayNamePrefixedForValues();
     }
 
-    private static final String BASE_SERVICE_URL =
-            "http://sage.int.janelia.org/sage-ws/cvs/";
     private static final String VECTOR_URL =
-            BASE_SERVICE_URL + "rubin_crm_vector";
+            "https://sage-responder.int.janelia.org/cvterms?cv=rubin_crm_vector&_columns=cv_term,display_name";
 }

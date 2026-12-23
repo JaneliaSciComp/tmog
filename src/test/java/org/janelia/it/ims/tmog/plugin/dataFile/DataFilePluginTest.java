@@ -7,9 +7,11 @@
 
 package org.janelia.it.ims.tmog.plugin.dataFile;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.StringReader;
+import java.io.StringWriter;
+
 import org.janelia.it.ims.tmog.DataRow;
 import org.janelia.it.ims.tmog.config.PluginConfiguration;
 import org.janelia.it.ims.tmog.field.PluginDataModel;
@@ -18,13 +20,12 @@ import org.janelia.it.ims.tmog.plugin.PluginDataRow;
 import org.janelia.it.ims.tmog.target.FileTarget;
 import org.junit.Assert;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.Marshaller;
-import javax.xml.bind.Unmarshaller;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.StringReader;
-import java.io.StringWriter;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.Unmarshaller;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
 
 /**
  * Tests the {@link DataFilePlugin} class.
@@ -65,8 +66,7 @@ public class DataFilePluginTest
         JAXBContext ctx = JAXBContext.newInstance(Data.class);
         Unmarshaller unm = ctx.createUnmarshaller();
         Object o = unm.unmarshal(new StringReader(XML_DATA));
-        if (o instanceof Data) {
-            Data data = (Data) o;
+        if (o instanceof final Data data) {
             Marshaller m = ctx.createMarshaller();
             m.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
             StringWriter writer = new StringWriter();
@@ -138,6 +138,7 @@ public class DataFilePluginTest
             try {
                 deleteSucceeded = file.delete();
             } catch (Throwable t) {
+                //noinspection CallToPrintStackTrace
                 t.printStackTrace();
             }
             if (deleteSucceeded) {
@@ -152,21 +153,25 @@ public class DataFilePluginTest
     }
 
     private static final String XML_DATA =
-            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
-            "<data>\n" +
-            "    <item name=\"19991122_77\">\n" +
-            "        <property name=\"line\">GMR_FOO_A</property>\n" +
-            "        <property name=\"age\">E12</property>\n" +
-            "        <property name=\"gender\">f</property>\n" +
-            "    </item>\n" +
-            "    <item name=\"19991122_88\">\n" +
-            "        <property name=\"line\">GMR_BAR_B</property>\n" +
-            "    </item>\n" +
-            "</data>\n";
+            """
+                    <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+                    <data>
+                        <item name="19991122_77">
+                            <property name="line">GMR_FOO_A</property>
+                            <property name="age">E12</property>
+                            <property name="gender">f</property>
+                        </item>
+                        <item name="19991122_88">
+                            <property name="line">GMR_BAR_B</property>
+                        </item>
+                    </data>
+                    """;
 
     private static final String TSV_DATA =
-            "slide\tline\tage\tgender\n" +
-            "19991122_77\tGMR_FOO_A\tE12\tf\n" +
-            "19991122_88\tGMR_BAR_B\t\t\n";
+            """
+                    slide\tline\tage\tgender
+                    19991122_77\tGMR_FOO_A\tE12\tf
+                    19991122_88\tGMR_BAR_B\t\t
+                    """;
 
 }

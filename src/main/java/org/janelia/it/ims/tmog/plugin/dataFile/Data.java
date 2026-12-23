@@ -7,12 +7,13 @@
 
 package org.janelia.it.ims.tmog.plugin.dataFile;
 
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlRootElement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 /**
  * Set of named data items, each item containing a set of named properties.
@@ -44,9 +45,9 @@ public class Data {
 
     public void mapItems() {
         if (items == null) {
-            keyToItemMap = new HashMap<String, Item>();
+            keyToItemMap = new HashMap<>();
         } else {
-            Map<String, Item> map = new HashMap<String, Item>(items.size());
+            Map<String, Item> map = new HashMap<>(items.size());
             for (Item item : items) {
                 map.put(item.getName(), item);
             }
@@ -63,7 +64,7 @@ public class Data {
 
     public void addItem(Item item) {
         if (items == null) {
-            items = new ArrayList<Item>();
+            items = new ArrayList<>();
         }
         items.add(item);
     }

@@ -1,0 +1,7 @@
+            <cvTermList displayName="Microscope Type" required="true"
+                        autoComplete="true"
+                        markedForTask="false"
+                        displayNamePrefixedForValues="false"
+                        sharedForAllSessionFiles="@is-shareable@"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=microscope_type">@sage-data-default@
+            </cvTermList>

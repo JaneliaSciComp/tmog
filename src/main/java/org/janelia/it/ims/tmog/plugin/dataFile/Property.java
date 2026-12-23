@@ -7,8 +7,8 @@
 
 package org.janelia.it.ims.tmog.plugin.dataFile;
 
-import javax.xml.bind.annotation.XmlAttribute;
-import javax.xml.bind.annotation.XmlValue;
+import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlValue;
 
 /**
  * Simple item property.

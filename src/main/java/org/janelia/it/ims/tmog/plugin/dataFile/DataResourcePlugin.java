@@ -7,12 +7,20 @@
 
 package org.janelia.it.ims.tmog.plugin.dataFile;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.apache.commons.digester.Digester;
 import org.apache.commons.digester.ObjectParamRule;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.janelia.it.ims.tmog.config.PluginConfiguration;
 import org.janelia.it.ims.tmog.field.DataField;
 import org.janelia.it.ims.tmog.plugin.ExternalDataException;
@@ -20,14 +28,8 @@ import org.janelia.it.ims.tmog.plugin.ExternalSystemException;
 import org.janelia.it.ims.tmog.plugin.PluginDataRow;
 import org.janelia.it.ims.tmog.plugin.PropertyTokenList;
 import org.janelia.it.ims.tmog.plugin.RowUpdater;
+import org.janelia.it.utils.HttpClientUtil;
 import org.janelia.it.utils.StringUtil;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * This plug-in loads data from an HTTP web service
@@ -66,10 +68,7 @@ public class DataResourcePlugin
     private PropertyTokenList urlTokens;
 
     /** Maps row fields to their XPath relative to the root XPath.  */
-    private Map<String, String> rowFieldNameToXPathMap;
-
-    /** HTTP client for issuing requests. */
-    private HttpClient httpClient;
+    private final Map<String, String> rowFieldNameToXPathMap;
 
     /** Digester instance used to parse HTTP responses. */
     private Digester digester;
@@ -85,7 +84,7 @@ public class DataResourcePlugin
     private long lastCacheAccessTime;
 
     /** Cache of row derived URLs to parsed response data items. */
-    private Map<String, Item> urlToItemCache;
+    private final Map<String, Item> urlToItemCache;
 
     /**
      * Empty constructor required by
@@ -95,9 +94,8 @@ public class DataResourcePlugin
     public DataResourcePlugin() {
         this.clearCacheDuration = 60 * 1000; // one minute
         this.lastCacheAccessTime = System.currentTimeMillis();
-        this.rowFieldNameToXPathMap = new HashMap<String, String>();
-        this.httpClient = new HttpClient();
-        this.urlToItemCache = new HashMap<String, Item>();
+        this.rowFieldNameToXPathMap = new HashMap<>();
+        this.urlToItemCache = new HashMap<>();
     }
 
     /**
@@ -152,7 +150,7 @@ public class DataResourcePlugin
         checkRequiredProperty(SERVICE_URL_PROPERTY_NAME, serviceUrl);
         checkRequiredProperty(ROOT_XPATH_PROPERTY_NAME, rootXPath);
 
-        if (rowFieldNameToXPathMap.size() == 0) {
+        if (rowFieldNameToXPathMap.isEmpty()) {
             throw new ExternalSystemException(
                     getInitFailureMsg() +
                     "At least one field to XPath mapping must be specified.");
@@ -178,8 +176,7 @@ public class DataResourcePlugin
             }
         }
 
-        LOG.info("init: mapped " + rowFieldNameToXPathMap.size() +
-                 " data resource fields");
+        LOG.info("init: mapped {} data resource fields", rowFieldNameToXPathMap.size());
     }
 
     /**
@@ -210,7 +207,7 @@ public class DataResourcePlugin
     }
 
     protected Item getMappedItemForRow(PluginDataRow row)
-            throws ExternalDataException, ExternalSystemException {
+            throws ExternalSystemException {
 
         Item item = null;
 
@@ -231,8 +228,8 @@ public class DataResourcePlugin
         String url = null;
         final Map<String, DataField> fieldMap = row.getDisplayNameToFieldMap();
         final List<String> urlList = urlTokens.deriveValues(fieldMap, true);
-        if (urlList.size() > 0) {
-            url = urlList.get(0);
+        if (!urlList.isEmpty()) {
+            url = urlList.getFirst();
         }
         return url;
     }
@@ -257,7 +254,7 @@ public class DataResourcePlugin
     private void checkRequiredProperty(String name,
                                        String value)
             throws ExternalSystemException {
-        if ((value == null) || (value.length() == 0)) {
+        if ((value == null) || value.isEmpty()) {
             throw new ExternalSystemException(
                     getInitFailureMsg() + "The '" + name +
                     "' property must be defined.");
@@ -285,8 +282,7 @@ public class DataResourcePlugin
     private synchronized void clearCacheIfStale() {
 
         if ((System.currentTimeMillis() - lastCacheAccessTime) > clearCacheDuration) {
-            LOG.info("clearing cache containing " +
-                     urlToItemCache.size() + " items");
+            LOG.info("clearing cache containing {} items", urlToItemCache.size());
             urlToItemCache.clear();
             addEmptyItemToCache();
         }
@@ -299,28 +295,28 @@ public class DataResourcePlugin
      * for it later.
      */
     private void addEmptyItemToCache() {
-        final Map<String, DataField> emptyMap =
-                new HashMap<String, DataField>();
+        final Map<String, DataField> emptyMap = new HashMap<>();
         final List<String> urlList = urlTokens.deriveValues(emptyMap, true);
-        if (urlList.size() > 0) {
-            urlToItemCache.put(urlList.get(0), null);
+        if (! urlList.isEmpty()) {
+            urlToItemCache.put(urlList.getFirst(), null);
         }
     }
 
     private Item fetchItem(String url)
             throws ExternalSystemException {
 
-        Item item = null;
+        Item item;
 
         int responseCode;
         InputStream responseStream = null;
-        GetMethod method = null;
         try {
-            method = new GetMethod(url);
-            responseCode = httpClient.executeMethod(method);
-            LOG.info("fetchItem: " + responseCode + " returned for " + url);
+            final HttpRequest request = HttpRequest.newBuilder(URI.create(url)).GET().build();
+            final HttpResponse<InputStream> response =
+                    HttpClientUtil.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            responseStream = response.body();
+            responseCode = response.statusCode();
+            LOG.info("fetchItem: {} returned for {}", responseCode, url);
             if (responseCode == HttpURLConnection.HTTP_OK) {
-                responseStream = method.getResponseBodyAsStream();
                 item = (Item) digester.parse(responseStream);
             } else if (responseCode == HttpURLConnection.HTTP_NOT_FOUND) {
                 item = null;
@@ -344,14 +340,11 @@ public class DataResourcePlugin
                               "ignoring error", e);
                 }
             }
-            if (method != null) {
-                method.releaseConnection();
-            }
         }
 
         return item;
     }
 
     /** The logger for this class. */
-    private static final Log LOG = LogFactory.getLog(DataResourcePlugin.class);
+    private static final Logger LOG = LogManager.getLogger(DataResourcePlugin.class);
 }

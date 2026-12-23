@@ -11,16 +11,6 @@
 
 package loci.formats.in;
 
-import loci.common.RandomAccessInputStream;
-import loci.formats.CoreMetadata;
-import loci.formats.FormatException;
-import loci.formats.tiff.IFD;
-import loci.formats.tiff.IFDList;
-import loci.formats.tiff.PhotoInterp;
-import loci.formats.tiff.TiffConstants;
-import loci.formats.tiff.TiffParser;
-import org.apache.log4j.Logger;
-
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -32,6 +22,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.Vector;
+
+import org.apache.logging.log4j.Logger;
+
+import loci.common.RandomAccessInputStream;
+import loci.formats.CoreMetadata;
+import loci.formats.FormatException;
+import loci.formats.tiff.IFD;
+import loci.formats.tiff.IFDList;
+import loci.formats.tiff.PhotoInterp;
+import loci.formats.tiff.TiffConstants;
+import loci.formats.tiff.TiffParser;
 
 /**
  * ZeissLSMReader is the file format reader for Zeiss LSM files.
@@ -1097,7 +1098,7 @@ public class ZeissLSMReader {
         }
 
         protected int getIntValue(int key) {
-            Object o = blockData.get(new Integer(key));
+            Object o = blockData.get(Integer.valueOf(key));
             if (o == null) return -1;
             return !(o instanceof Number) ? -1 : ((Number) o).intValue();
         }
@@ -1109,13 +1110,13 @@ public class ZeissLSMReader {
 //        }
 
         protected double getDoubleValue(int key) {
-            Object o = blockData.get(new Integer(key));
+            Object o = blockData.get(Integer.valueOf(key));
             if (o == null) return -1d;
             return !(o instanceof Number) ? -1d : ((Number) o).doubleValue();
         }
 
         protected String getStringValue(int key) {
-            Object o = blockData.get(new Integer(key));
+            Object o = blockData.get(Integer.valueOf(key));
             return o == null ? null : o.toString();
         }
 
@@ -1221,7 +1222,7 @@ public class ZeissLSMReader {
                 int slash = p.indexOf("/");
                 if (slash > 0) {
                     try {
-                        magnification = new Integer(p.substring(0, slash - 1));
+                        magnification = Integer.valueOf(p.substring(0, slash - 1));
                     }
                     catch (NumberFormatException e) {
                         LOG.warn("ignoring magnification parse exception", e);
@@ -1229,7 +1230,7 @@ public class ZeissLSMReader {
                 }
                 if (slash >= 0 && slash < p.length() - 1) {
                     try {
-                        lensNA = new Double(p.substring(slash + 1));
+                        lensNA = Double.valueOf(p.substring(slash + 1));
                     }
                     catch (NumberFormatException e) {
                         LOG.warn("ignoring lensNA parse exception", e);
@@ -1331,7 +1332,7 @@ public class ZeissLSMReader {
 
             name = getStringValue(ILLUM_CHANNEL_NAME);
             try {
-                wavelength = new Integer(name);
+                wavelength = Integer.valueOf(name);
             }
             catch (NumberFormatException e) {
                 LOG.warn("ignoring wavelength parse exception", e);
@@ -1376,7 +1377,7 @@ public class ZeissLSMReader {
     class Timer extends SubBlock { }
     class Marker extends SubBlock { }
 
-    private static final Logger LOG = Logger.getLogger(ZeissLSMReader.class);
+    private static final Logger LOG = org.apache.logging.log4j.LogManager.getLogger(ZeissLSMReader.class);
 
 
 }

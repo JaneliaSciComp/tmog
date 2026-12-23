@@ -11,6 +11,13 @@
 
 package loci.formats.tiff;
 
+import java.io.IOException;
+import java.util.TreeSet;
+import java.util.Vector;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import loci.common.DataTools;
 import loci.common.RandomAccessInputStream;
 import loci.common.Region;
@@ -18,12 +25,6 @@ import loci.common.enumeration.EnumException;
 import loci.formats.FormatException;
 import loci.formats.codec.BitBuffer;
 import loci.formats.codec.CodecOptions;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
-import java.io.IOException;
-import java.util.TreeSet;
-import java.util.Vector;
 
 /**
  * Parses TIFF data from an input source.
@@ -134,7 +135,7 @@ public class TiffParser {
       return null;
     }
 
-    return new Boolean(littleEndian);
+    return Boolean.valueOf(littleEndian);
   }
 
   /** Returns whether or not the current TIFF file contains BigTIFF data. */
@@ -303,8 +304,8 @@ public class TiffParser {
     IFD ifd = new IFD();
 
     // save little-endian flag to internal LITTLE_ENDIAN tag
-    ifd.put(new Integer(IFD.LITTLE_ENDIAN), new Boolean(in.isLittleEndian()));
-    ifd.put(new Integer(IFD.BIG_TIFF), new Boolean(bigTiff));
+    ifd.put(Integer.valueOf(IFD.LITTLE_ENDIAN), Boolean.valueOf(in.isLittleEndian()));
+    ifd.put(Integer.valueOf(IFD.BIG_TIFF), Boolean.valueOf(bigTiff));
 
     // read in directory entries for this IFD
     in.seek(offset);
@@ -350,8 +351,8 @@ public class TiffParser {
       }
       else value = getIFDValue(entry);
 
-      if (value != null && !ifd.containsKey(new Integer(tag))) {
-        ifd.put(new Integer(tag), value);
+      if (value != null && !ifd.containsKey(Integer.valueOf(tag))) {
+        ifd.put(Integer.valueOf(tag), value);
       }
     }
 
@@ -370,7 +371,7 @@ public class TiffParser {
     }
 
     for (TiffIFDEntry entry : entries) {
-      ifd.put(new Integer(entry.getTag()), getIFDValue(entry));
+      ifd.put(Integer.valueOf(entry.getTag()), getIFDValue(entry));
     }
   }
 
@@ -386,7 +387,7 @@ public class TiffParser {
 
     if (type == IFDType.BYTE) {
       // 8-bit unsigned integer
-      if (count == 1) return new Short(in.readByte());
+      if (count == 1) return Short.valueOf(in.readByte());
       byte[] bytes = new byte[count];
       in.readFully(bytes);
       // bytes are unsigned, so use shorts
@@ -426,7 +427,7 @@ public class TiffParser {
     }
     else if (type == IFDType.SHORT) {
       // 16-bit (2-byte) unsigned integer
-      if (count == 1) return new Integer(in.readUnsignedShort());
+      if (count == 1) return Integer.valueOf(in.readUnsignedShort());
       int[] shorts = new int[count];
       for (int j=0; j<count; j++) {
         shorts[j] = in.readUnsignedShort();
@@ -435,7 +436,7 @@ public class TiffParser {
     }
     else if (type == IFDType.LONG || type == IFDType.IFD) {
       // 32-bit (4-byte) unsigned integer
-      if (count == 1) return new Long(in.readInt());
+      if (count == 1) return Long.valueOf(in.readInt());
       long[] longs = new long[count];
       for (int j=0; j<count; j++) {
         if (in.getFilePointer() + 4 <= in.length()) {
@@ -446,7 +447,7 @@ public class TiffParser {
     }
     else if (type == IFDType.LONG8 || type == IFDType.SLONG8
              || type == IFDType.IFD8) {
-      if (count == 1) return new Long(in.readLong());
+      if (count == 1) return Long.valueOf(in.readLong());
       long[] longs = new long[count];
       for (int j=0; j<count; j++) longs[j] = in.readLong();
       return longs;
@@ -465,35 +466,35 @@ public class TiffParser {
       // SBYTE: An 8-bit signed (twos-complement) integer
       // UNDEFINED: An 8-bit byte that may contain anything,
       // depending on the definition of the field
-      if (count == 1) return new Byte(in.readByte());
+      if (count == 1) return Byte.valueOf(in.readByte());
       byte[] sbytes = new byte[count];
       in.read(sbytes);
       return sbytes;
     }
     else if (type == IFDType.SSHORT) {
       // A 16-bit (2-byte) signed (twos-complement) integer
-      if (count == 1) return new Short(in.readShort());
+      if (count == 1) return Short.valueOf(in.readShort());
       short[] sshorts = new short[count];
       for (int j=0; j<count; j++) sshorts[j] = in.readShort();
       return sshorts;
     }
     else if (type == IFDType.SLONG) {
       // A 32-bit (4-byte) signed (twos-complement) integer
-      if (count == 1) return new Integer(in.readInt());
+      if (count == 1) return Integer.valueOf(in.readInt());
       int[] slongs = new int[count];
       for (int j=0; j<count; j++) slongs[j] = in.readInt();
       return slongs;
     }
     else if (type == IFDType.FLOAT) {
       // Single precision (4-byte) IEEE format
-      if (count == 1) return new Float(in.readFloat());
+      if (count == 1) return Float.valueOf(in.readFloat());
       float[] floats = new float[count];
       for (int j=0; j<count; j++) floats[j] = in.readFloat();
       return floats;
     }
     else if (type == IFDType.DOUBLE) {
       // Double precision (8-byte) IEEE format
-      if (count == 1) return new Double(in.readDouble());
+      if (count == 1) return Double.valueOf(in.readDouble());
       double[] doubles = new double[count];
       for (int j=0; j<count; j++) {
         doubles[j] = in.readDouble();

@@ -1,0 +1,202 @@
+@include tmog-begin.xml@
+@include global.xml@
+    <project name="Split Screen Review - Initial Splits - scope to confocalStacks" default="true">
+
+@include lsm-input.xml@
+@include lsm-sort.xml@
+@include output.xml family_directory=split_screen_review@
+        <plugins>
+
+@include plugin/jacs-data-set-quota.xml@
+
+            <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataResourcePlugin">
+                <property name="plugin.service-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=${Cross Serial Number}" />
+                <property name="plugin.test-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=51418" />
+                <property name="plugin.root-xpath" value="projectCross" />
+                <property name="GAL4 Line" value="initial_split" />
+                <property name="Reporter" value="reporter" />
+            </rowUpdater>
+
+@include plugin/update-ti-class.xml@
+
+            <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.ZeissLsmDataPlugin">
+                <property name="plugin-scale" value="0" />
+                <property name="Objective" value="Recording #1 Objective" />
+                <!-- SKIP ... <property name="Channel Specification" value="Recording #1 Number of Channels$MAP:1=r|2=rs|3=rss" /> -->
+                <property name="Channel 1 Name" value="IlluminationChannel #1 Name" />
+                <property name="Channel 1 Power" value="IlluminationChannel #1 Power B/C 1" />
+                <property name="Channel 1 Gain" value="DetectionChannel #1 Detector Gain" />
+                <property name="Channel 2 Name" value="IlluminationChannel #2 Name" />
+                <property name="Channel 2 Power" value="IlluminationChannel #2 Power B/C 1" />
+                <property name="Channel 2 Gain" value="DetectionChannel #2 Detector Gain" />
+                <property name="Channel 3 Name" value="IlluminationChannel #3 Name" />
+                <property name="Channel 3 Power" value="IlluminationChannel #3 Power B/C 1" />
+                <property name="Channel 3 Gain" value="DetectionChannel #3 Detector Gain" />
+            </rowUpdater>
+
+@include plugin/validate-ti-class.xml@
+
+@include plugin/image-sequence.xml family=split_screen_review@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="display" value="true"/>
+                <property name="family" value="$STATIC:split_screen_review"/>
+                <property name="imaging_project" value="$STATIC:screen"/>
+            </rowListener>
+
+@include plugin/copy-zeiss-log-files.xml@
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+
+            <separator value="FLSC_"/>
+@include field/file-name-suffix.xml@
+@include field/annotated_by.xml@
+@include field/data_set.xml@
+@include field/tile.xml@
+@include field/slide_code.xml@
+@include field/cross_barcode.xml@
+@include field/line.xml@
+@include field/effector.xml@
+@include field/gender.xml@
+@include field/age.xml@
+@include field/full_age.xml@
+@include field/created_by.xml@
+@include field/renamed_by.xml@
+@include field/mounting_protocol.xml@
+@include field/tissue_orientation.xml@
+@include field/comment.xml@
+@include field/class.xml@
+
+            <text displayName="Channel Specification" required="false"
+                  markedForTask="false"
+                  pattern="s*rs*">
+                <staticDefault value="sr"/>
+            </text>
+
+@include field/channel-data.xml@
+        </dataFields>
+
+    </project>
+
+    <project name="Split Screen Review - Stable Splits - scope to confocalStacks" default="true">
+
+@include lsm-input.xml@
+@include lsm-sort.xml@
+@include output.xml family_directory=split_screen_review@
+        <plugins>
+
+@include plugin/jacs-data-set-quota.xml@
+@include plugin/update-project-cross-data.xml@
+@include plugin/update-ti-class.xml@
+            <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.ZeissLsmDataPlugin">
+                <property name="plugin-scale" value="0" />
+                <property name="Objective" value="Recording #1 Objective" />
+                <!-- SKIP ... <property name="Channel Specification" value="Recording #1 Number of Channels$MAP:1=r|2=rs|3=rss" /> -->
+                <property name="Channel 1 Name" value="IlluminationChannel #1 Name" />
+                <property name="Channel 1 Power" value="IlluminationChannel #1 Power B/C 1" />
+                <property name="Channel 1 Gain" value="DetectionChannel #1 Detector Gain" />
+                <property name="Channel 2 Name" value="IlluminationChannel #2 Name" />
+                <property name="Channel 2 Power" value="IlluminationChannel #2 Power B/C 1" />
+                <property name="Channel 2 Gain" value="DetectionChannel #2 Detector Gain" />
+                <property name="Channel 3 Name" value="IlluminationChannel #3 Name" />
+                <property name="Channel 3 Power" value="IlluminationChannel #3 Power B/C 1" />
+                <property name="Channel 3 Gain" value="DetectionChannel #3 Detector Gain" />
+            </rowUpdater>
+
+@include plugin/validate-ti-class.xml@
+            <rowValidator className="org.janelia.it.ims.tmog.plugin.CrossFieldValidator">
+                <property name="validateField" value="GAL4 Line"/>
+                <property name="matchesPattern" value="^((GMR|JRC)_S[LS]|BJD|EXT|GMR_OL|GMR_MB|JHS|YNA).*"/>
+                <property name="whenReferenceField" value="GAL4 Line"/>
+                <property name="matchesReferencePattern" value=".*"/>
+                <property name="errorMessage" value="Stable split lines must start with '(GMR|JRC)_S[LS]', 'BJD', 'EXT', 'GMR_OL', 'GMR_MB', 'JHS', or 'YNA'."/>
+            </rowValidator>
+
+@include plugin/image-sequence.xml family=split_screen_review@
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+                @include plugin/common-image-data-properties.xml@
+                <property name="display" value="true"/>
+                <property name="family" value="$STATIC:split_screen_review"/>
+                <property name="imaging_project" value="$STATIC:screen"/>
+            </rowListener>
+
+@include plugin/copy-zeiss-log-files.xml@
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+
+            <separator value="FLSC_"/>
+@include field/file-name-suffix.xml@
+@include field/annotated_by.xml@
+@include field/data_set.xml@
+@include field/tile.xml@
+@include field/slide_code.xml@
+@include field/cross_barcode.xml@
+@include field/line.xml@
+@include field/effector.xml@
+@include field/gender.xml@
+@include field/age.xml@
+@include field/full_age.xml@
+@include field/created_by.xml@
+@include field/renamed_by.xml@
+@include field/mounting_protocol.xml@
+@include field/tissue_orientation.xml@
+@include field/comment.xml@
+@include field/class.xml@
+
+            <text displayName="Channel Specification" required="false"
+                  markedForTask="false"
+                  pattern="s*rs*">
+                <staticDefault value="sr"/>
+            </text>
+
+@include field/channel-data.xml@
+        </dataFields>
+
+    </project>
+
+    <project name="Split Screen Review - fix data" taskName="sage-collector" imageFamilyName="split_screen_review">
+
+        <plugins>
+
+            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
+@include plugin/common-image-data-properties.xml@
+                <property name="exclude.host.name" value="true"/>
+                <property name="family" value="$STATIC:split_screen_review"/>
+                <property name="keep.existing.data" value="true"/>
+                <property name="relative_path" value="SAGE Name"/>
+                <property name="display" value="Screen State$MAP:accepted=true|accepted_public=true|pre_screen=false|rejected=false"/>
+                <property name="screen_state" value="Screen State"/>
+            </rowListener>
+
+@include plugin/jacs-lsm-pipelines.xml relative-path-depth=1@
+        </plugins>
+
+        <dataFields>
+
+@include field/microscope_filename.xml sage-default-family=split_screen_review@
+@include field/annotated_by.xml sage-default-family=split_screen_review@
+@include field/data_set.xml sage-default-family=split_screen_review@
+@include field/cross_barcode.xml sage-default-family=split_screen_review@
+@include field/line.xml sage-default-family=split_screen_review@
+@include field/effector.xml sage-default-family=split_screen_review@
+@include field/slide_code.xml sage-default-family=split_screen_review@
+@include field/tile.xml sage-default-family=split_screen_review@
+@include field/screen_state.xml sage-default-family=split_screen_review@
+@include field/comment.xml sage-default-family=split_screen_review@
+@include field/gender.xml sage-default-family=split_screen_review@
+@include field/age.xml sage-default-family=split_screen_review@
+@include field/full_age.xml sage-default-family=split_screen_review@
+@include field/created_by.xml sage-default-family=split_screen_review@
+@include field/mounting_protocol.xml sage-default-family=split_screen_review@
+@include field/tissue_orientation.xml sage-default-family=split_screen_review@
+@include field/class.xml sage-default-family=split_screen_review@
+@include field/channel_spec.xml sage-default-family=split_screen_review@
+        </dataFields>
+
+    </project>
+
+@include tmog-end.xml@

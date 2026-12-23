@@ -1,0 +1,8 @@
+            <webServiceList displayName="GAL4 Line" required="true"
+                            markedForTask="false"
+                            valueCreationPath="$.line_data[*]"
+                            relativeActualValuePath="name"
+                            responseContentType="application/json"
+                            serviceUrl="https://sage-responder.int.janelia.org/lines?_columns=name"
+                            autoComplete="true">@sage-data-default@
+            </webServiceList>

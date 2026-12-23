@@ -14,34 +14,35 @@
                          patternString="([A-Z])(\d++)_.*_(L\d++)[\._].*"
                          patternGroupIndexes="1,2,3"/>
 
-        <outputDirectory basePath="[//dm11.hhmi.org|/groups/flylight]/flylight/polarity/confocalStacks"
+        <outputDirectory basePath="[//prfs.hhmi.org|/groups/flylight]/flylight/polarity/confocalStacks"
                          derivedFromEarliestModifiedFile="true"/>
 
         <plugins>
 
             <rowValidator className="org.janelia.it.ims.tmog.plugin.imagedb.JacsDataSetQuotaValidator">
-                <property name="serviceUrl" value="https://api.int.janelia.org/SCSW/JADEServices/v1/storage/quota/nrsFilestore/report/${Data Set}"/>
+                <property name="serviceUrl" value="https://workstation.int.janelia.org/SCSW/JADEServices/v1/storage/quota/nrsFilestore/report/${Data Set}"/>
                 <property name="testDataSet" value="nerna_polarity_case_3"/>
             </rowValidator>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataFilePlugin">
                 <property name="tmog-row.key" value="${Cross Serial Number}" />
-                <property name="data-file.name" value="[//dm11.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
+                <property name="data-file.name" value="[//prfs.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
                 <property name="data-file.tsv-key" value="Serial" />
                 <property name="GAL4 Line" value="GAL4 Line" />
             </rowUpdater>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataResourcePlugin">
-                <property name="plugin.service-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/${Cross Serial Number}" />
-                <property name="plugin.test-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/51418" />
+                <property name="plugin.service-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=${Cross Serial Number}" />
+                <property name="plugin.test-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=51418" />
                 <property name="plugin.root-xpath" value="projectCross" />
                 <property name="GAL4 Line" value="parent1StockName" />
+                <property name="Line Description (from Load Mapped Data)" value="parent1Genotype_GSI_Name_PlateWell" />
                 <property name="Reporter" value="reporter" />
             </rowUpdater>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.SlideCodeConsensusPlugin">
-                <property name="plugin.service-url" value="http://sage.int.janelia.org/sage-ws/images/dataSet/${Data Set}/slideCode/${Slide Code}/consensusData" />
-                <property name="plugin.test-url" value="http://sage.int.janelia.org/sage-ws/images/dataSet/nerna_mcfo_case_1/slideCode/20141203_19_A1/consensusData" />
+                <property name="plugin.service-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/${Data Set}/${Slide Code}" />
+                <property name="plugin.test-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/sterneg_ti_mcfo_case_1/20161201_19_A1" />
                 <property name="plugin.root-xpath" value="slideCodeConsensusData" />
                 <property name="Age" value="age" />
                 <property name="Annotator" value="annotatedBy" />
@@ -205,27 +206,38 @@
                             autoComplete="true"
                             sharedForAllSessionFiles="true"
                             markedForTask="false">
+                <validValue value="Adriane Otopalik"/>
                 <validValue value="Alice Robie"/>
                 <validValue value="Allan Wong"/>
                 <validValue value="Aljoscha Nern"/>
                 <validValue value="Barry Dickson"/>
+                <validValue value="Brad Hulse"/>
                 <validValue value="Christa Baker"/>
+                <validValue value="Chenghao Chen"/>
+                <validValue value="Christina Christoforou"/>
                 <validValue value="Chuan Zhou"/>
+                <validValue value="Chuntao Dan"/>
                 <validValue value="Claire McKellar"/>
                 <validValue value="Clement Kent"/>
                 <validValue value="Daniel Turner-Evans"/>
                 <validValue value="David Stern"/>
                 <validValue value="Edward Rogers"/>
+                <validValue value="Emily Behrman"/>
                 <validValue value="Erica Ehrhardt"/>
                 <validValue value="Gabriella Sterne"/>
                 <validValue value="Geoffrey Meissner"/>
                 <validValue value="Gerry Rubin"/>
+                <validValue value="Glenn Turner"/>
+                <validValue value="Gwenyth Card"/>
+                <validValue value="Han Cheong"/>
+                <validValue value="Hiroshi Shiozaki"/>
                 <validValue value="Jens Goldammer"/>
                 <validValue value="Jim Truman"/>
                 <validValue value="Jon-Michael Knapp"/>
                 <validValue value="Joshua Lillvis"/>
                 <validValue value="Julie Simpson"/>
                 <validValue value="Kaiyu Wang"/>
+                <validValue value="Katie Schretter"/>
                 <validValue value="Kei Ito"/>
                 <validValue value="Krystyna Keleman"/>
                 <validValue value="Lisha Shao"/>
@@ -246,8 +258,10 @@
                 <validValue value="Stephen Huston"/>
                 <validValue value="Sung Soo Kim"/>
                 <validValue value="Tanya Wolff"/>
+                <validValue value="Thomas Ravenscroft"/>
                 <validValue value="Troy Shirangi"/>
                 <validValue value="Vivek Jayaraman"/>
+                <validValue value="Yifan Shen"/>
                 <validValue value="Yoshi Aso"/>
                 <validValue value="Zhengchang Lei"/>
             </validValueList>
@@ -257,7 +271,7 @@
                             sharedForAllSessionFiles="true"
                             globalValueFilter="/^((?!leet).)*$/"
                             filterField="Annotator"
-                            filterMap="Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Chuan Zhou=zhouc,baker|Christa Baker=bakerc10|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
+                            filterMap="Adriane Otopalik=otopalika,otopalik|Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Brad Hulse=hulseb,jayaraman,sternlab|Chenghao Chen=chenc,card|Christa Baker=bakerc10|Christina Christoforou=christoforouc,projtechres|Chuan Zhou=zhouc,baker|Chuntao Dan=danc,jayaraman|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Emily Behrman=behrmane,sternlab|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing,mal_|Glenn Turner=turnerg,turnerlab|Gwenyth Card=cardg|Han Cheong=cheongh,card,ditp|Hiroshi Shiozaki=sternlab,shiozakih|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Katie Schretter=schretterc|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=ditp,hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Thomas Ravenscroft=ravenscroftt,mal_|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yifan Shen=sheny2|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
                             valueCreationPath="*/dataSet"
                             relativeActualValuePath="dataSetIdentifier"
                             relativeValueDisplayNamePath="dataSetIdentifier"
@@ -266,7 +280,7 @@
             </webServiceList>
 
             <cvTermList displayName="Tile" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/fly_light_adult_tiles"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=fly_light_adult_tiles"
                         autoComplete="true"
                         markedForTask="false">
                 <sourceFileMappedDefault pattern="^[^_]+_[^_]+_[^_]+_([^_]+)_.*">
@@ -316,16 +330,16 @@
 
             <number displayName="Cross Serial Number"
                     minimumValue="1"
-                    maximumValue="199999"
+                    maximumValue="1000000"
                     markedForTask="false">
             </number>
 
             <webServiceList displayName="GAL4 Line" required="true"
                             markedForTask="false"
-                            valueCreationPath="*/line"
+                            valueCreationPath="$.line_data[*]"
                             relativeActualValuePath="name"
-                            relativeValueDisplayNamePath="name"
-                            serviceUrl="http://sage.int.janelia.org/sage-ws/lines/forAllLabs.janelia-sage"
+                            responseContentType="application/json"
+                            serviceUrl="https://sage-responder.int.janelia.org/lines?_columns=name"
                             autoComplete="true">
             </webServiceList>
 
@@ -333,7 +347,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/effector">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=effector">
             </cvTermList>
 
             <validValueList displayName="Gender" required="false"
@@ -345,7 +359,7 @@
             </validValueList>
 
             <cvTermList displayName="Age" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/age_remap"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=age_remap"
                         displayNamePrefixedForValues="true"
                         autoComplete="true"
                         markedForTask="false">
@@ -359,14 +373,14 @@
                         markedForTask="false"
                         autoComplete="true"
                         sharedForAllSessionFiles="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imager">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imager">
             </cvTermList>
 
             <cvTermList displayName="Renamer" required="true"
                         markedForTask="false"
                         autoComplete="true"
                         sharedForAllSessionFiles="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imager">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imager">
             </cvTermList>
 
             <validValueList displayName="Tissue Mounting Protocol" required="true"
@@ -402,7 +416,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imaging_project">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imaging_project">
                 <staticDefault value="polarity"/>
             </cvTermList>
 
@@ -477,16 +491,17 @@
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataFilePlugin">
                 <property name="tmog-row.key" value="${Cross Serial Number}" />
-                <property name="data-file.name" value="[//dm11.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
+                <property name="data-file.name" value="[//prfs.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
                 <property name="data-file.tsv-key" value="Serial" />
                 <property name="GAL4 Line" value="GAL4 Line" />
             </rowUpdater>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataResourcePlugin">
-                <property name="plugin.service-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/${Cross Serial Number}" />
-                <property name="plugin.test-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/51418" />
+                <property name="plugin.service-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=${Cross Serial Number}" />
+                <property name="plugin.test-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=51418" />
                 <property name="plugin.root-xpath" value="projectCross" />
                 <property name="GAL4 Line" value="parent1StockName" />
+                <property name="Line Description (from Load Mapped Data)" value="parent1Genotype_GSI_Name_PlateWell" />
                 <property name="Reporter" value="reporter" />
             </rowUpdater>
 
@@ -563,27 +578,38 @@
                     <property name="image_property" value="annotated_by"/>
                     <property name="baseNameSearch" value="true"/>
                 </pluginDefault>
+                <validValue value="Adriane Otopalik"/>
                 <validValue value="Alice Robie"/>
                 <validValue value="Allan Wong"/>
                 <validValue value="Aljoscha Nern"/>
                 <validValue value="Barry Dickson"/>
+                <validValue value="Brad Hulse"/>
                 <validValue value="Christa Baker"/>
+                <validValue value="Chenghao Chen"/>
+                <validValue value="Christina Christoforou"/>
                 <validValue value="Chuan Zhou"/>
+                <validValue value="Chuntao Dan"/>
                 <validValue value="Claire McKellar"/>
                 <validValue value="Clement Kent"/>
                 <validValue value="Daniel Turner-Evans"/>
                 <validValue value="David Stern"/>
                 <validValue value="Edward Rogers"/>
+                <validValue value="Emily Behrman"/>
                 <validValue value="Erica Ehrhardt"/>
                 <validValue value="Gabriella Sterne"/>
                 <validValue value="Geoffrey Meissner"/>
                 <validValue value="Gerry Rubin"/>
+                <validValue value="Glenn Turner"/>
+                <validValue value="Gwenyth Card"/>
+                <validValue value="Han Cheong"/>
+                <validValue value="Hiroshi Shiozaki"/>
                 <validValue value="Jens Goldammer"/>
                 <validValue value="Jim Truman"/>
                 <validValue value="Jon-Michael Knapp"/>
                 <validValue value="Joshua Lillvis"/>
                 <validValue value="Julie Simpson"/>
                 <validValue value="Kaiyu Wang"/>
+                <validValue value="Katie Schretter"/>
                 <validValue value="Kei Ito"/>
                 <validValue value="Krystyna Keleman"/>
                 <validValue value="Lisha Shao"/>
@@ -604,8 +630,10 @@
                 <validValue value="Stephen Huston"/>
                 <validValue value="Sung Soo Kim"/>
                 <validValue value="Tanya Wolff"/>
+                <validValue value="Thomas Ravenscroft"/>
                 <validValue value="Troy Shirangi"/>
                 <validValue value="Vivek Jayaraman"/>
+                <validValue value="Yifan Shen"/>
                 <validValue value="Yoshi Aso"/>
                 <validValue value="Zhengchang Lei"/>
             </validValueList>
@@ -615,7 +643,7 @@
                             sharedForAllSessionFiles="false"
                             globalValueFilter="/^((?!leet).)*$/"
                             filterField="Annotator"
-                            filterMap="Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Chuan Zhou=zhouc,baker|Christa Baker=bakerc10|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
+                            filterMap="Adriane Otopalik=otopalika,otopalik|Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Brad Hulse=hulseb,jayaraman,sternlab|Chenghao Chen=chenc,card|Christa Baker=bakerc10|Christina Christoforou=christoforouc,projtechres|Chuan Zhou=zhouc,baker|Chuntao Dan=danc,jayaraman|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Emily Behrman=behrmane,sternlab|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing,mal_|Glenn Turner=turnerg,turnerlab|Gwenyth Card=cardg|Han Cheong=cheongh,card,ditp|Hiroshi Shiozaki=sternlab,shiozakih|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Katie Schretter=schretterc|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=ditp,hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Thomas Ravenscroft=ravenscroftt,mal_|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yifan Shen=sheny2|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
                             valueCreationPath="*/dataSet"
                             relativeActualValuePath="dataSetIdentifier"
                             relativeValueDisplayNamePath="dataSetIdentifier"
@@ -630,7 +658,7 @@
 
             <number displayName="Cross Serial Number"
                     minimumValue="1"
-                    maximumValue="199999"
+                    maximumValue="1000000"
                     markedForTask="false">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
@@ -641,10 +669,10 @@
 
             <webServiceList displayName="GAL4 Line" required="true"
                             markedForTask="false"
-                            valueCreationPath="*/line"
+                            valueCreationPath="$.line_data[*]"
                             relativeActualValuePath="name"
-                            relativeValueDisplayNamePath="name"
-                            serviceUrl="http://sage.int.janelia.org/sage-ws/lines/forAllLabs.janelia-sage"
+                            responseContentType="application/json"
+                            serviceUrl="https://sage-responder.int.janelia.org/lines?_columns=name"
                             autoComplete="true">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
@@ -657,7 +685,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/effector">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=effector">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
                     <property name="image_property" value="effector"/>
@@ -679,7 +707,7 @@
             </text>
 
             <cvTermList displayName="Tile" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/fly_light_adult_tiles"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=fly_light_adult_tiles"
                         autoComplete="true"
                         markedForTask="false">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
@@ -761,7 +789,7 @@
             </validValueList>
 
             <cvTermList displayName="Age" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/age_remap"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=age_remap"
                         displayNamePrefixedForValues="true"
                         autoComplete="true"
                         markedForTask="false">
@@ -785,7 +813,7 @@
                         markedForTask="false"
                         autoComplete="true"
                         sharedForAllSessionFiles="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imager">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imager">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
                     <property name="image_property" value="created_by"/>
@@ -823,7 +851,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imaging_project">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imaging_project">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
                     <property name="image_property" value="imaging_project"/>
@@ -862,16 +890,16 @@
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataFilePlugin">
                 <property name="tmog-row.key" value="${Cross Serial Number}" />
-                <property name="data-file.name" value="[//dm11.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
+                <property name="data-file.name" value="[//prfs.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
                 <property name="data-file.tsv-key" value="Serial" />
                 <property name="GAL4 Line" value="GAL4 Line" />
             </rowUpdater>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataResourcePlugin">
-                <property name="plugin.service-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/${Cross Serial Number}" />
-                <property name="plugin.test-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/51418" />
+                <property name="plugin.service-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=${Cross Serial Number}" />
+                <property name="plugin.test-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=51418" />
                 <property name="plugin.root-xpath" value="projectCross" />
-                <property name="GAL4 Line" value="initialSplit" />
+                <property name="GAL4 Line" value="initial_split" />
                 <property name="Reporter" value="reporter" />
             </rowUpdater>
 
@@ -948,27 +976,38 @@
                     <property name="image_property" value="annotated_by"/>
                     <property name="baseNameSearch" value="true"/>
                 </pluginDefault>
+                <validValue value="Adriane Otopalik"/>
                 <validValue value="Alice Robie"/>
                 <validValue value="Allan Wong"/>
                 <validValue value="Aljoscha Nern"/>
                 <validValue value="Barry Dickson"/>
+                <validValue value="Brad Hulse"/>
                 <validValue value="Christa Baker"/>
+                <validValue value="Chenghao Chen"/>
+                <validValue value="Christina Christoforou"/>
                 <validValue value="Chuan Zhou"/>
+                <validValue value="Chuntao Dan"/>
                 <validValue value="Claire McKellar"/>
                 <validValue value="Clement Kent"/>
                 <validValue value="Daniel Turner-Evans"/>
                 <validValue value="David Stern"/>
                 <validValue value="Edward Rogers"/>
+                <validValue value="Emily Behrman"/>
                 <validValue value="Erica Ehrhardt"/>
                 <validValue value="Gabriella Sterne"/>
                 <validValue value="Geoffrey Meissner"/>
                 <validValue value="Gerry Rubin"/>
+                <validValue value="Glenn Turner"/>
+                <validValue value="Gwenyth Card"/>
+                <validValue value="Han Cheong"/>
+                <validValue value="Hiroshi Shiozaki"/>
                 <validValue value="Jens Goldammer"/>
                 <validValue value="Jim Truman"/>
                 <validValue value="Jon-Michael Knapp"/>
                 <validValue value="Joshua Lillvis"/>
                 <validValue value="Julie Simpson"/>
                 <validValue value="Kaiyu Wang"/>
+                <validValue value="Katie Schretter"/>
                 <validValue value="Kei Ito"/>
                 <validValue value="Krystyna Keleman"/>
                 <validValue value="Lisha Shao"/>
@@ -989,8 +1028,10 @@
                 <validValue value="Stephen Huston"/>
                 <validValue value="Sung Soo Kim"/>
                 <validValue value="Tanya Wolff"/>
+                <validValue value="Thomas Ravenscroft"/>
                 <validValue value="Troy Shirangi"/>
                 <validValue value="Vivek Jayaraman"/>
+                <validValue value="Yifan Shen"/>
                 <validValue value="Yoshi Aso"/>
                 <validValue value="Zhengchang Lei"/>
             </validValueList>
@@ -1000,7 +1041,7 @@
                             sharedForAllSessionFiles="false"
                             globalValueFilter="/^((?!leet).)*$/"
                             filterField="Annotator"
-                            filterMap="Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Chuan Zhou=zhouc,baker|Christa Baker=bakerc10|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
+                            filterMap="Adriane Otopalik=otopalika,otopalik|Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Brad Hulse=hulseb,jayaraman,sternlab|Chenghao Chen=chenc,card|Christa Baker=bakerc10|Christina Christoforou=christoforouc,projtechres|Chuan Zhou=zhouc,baker|Chuntao Dan=danc,jayaraman|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Emily Behrman=behrmane,sternlab|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing,mal_|Glenn Turner=turnerg,turnerlab|Gwenyth Card=cardg|Han Cheong=cheongh,card,ditp|Hiroshi Shiozaki=sternlab,shiozakih|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Katie Schretter=schretterc|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=ditp,hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Thomas Ravenscroft=ravenscroftt,mal_|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yifan Shen=sheny2|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
                             valueCreationPath="*/dataSet"
                             relativeActualValuePath="dataSetIdentifier"
                             relativeValueDisplayNamePath="dataSetIdentifier"
@@ -1015,7 +1056,7 @@
 
             <number displayName="Cross Serial Number"
                     minimumValue="1"
-                    maximumValue="199999"
+                    maximumValue="1000000"
                     markedForTask="false">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
@@ -1026,10 +1067,10 @@
 
             <webServiceList displayName="GAL4 Line" required="true"
                             markedForTask="false"
-                            valueCreationPath="*/line"
+                            valueCreationPath="$.line_data[*]"
                             relativeActualValuePath="name"
-                            relativeValueDisplayNamePath="name"
-                            serviceUrl="http://sage.int.janelia.org/sage-ws/lines/forAllLabs.janelia-sage"
+                            responseContentType="application/json"
+                            serviceUrl="https://sage-responder.int.janelia.org/lines?_columns=name"
                             autoComplete="true">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
@@ -1042,7 +1083,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/effector">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=effector">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
                     <property name="image_property" value="effector"/>
@@ -1064,7 +1105,7 @@
             </text>
 
             <cvTermList displayName="Tile" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/fly_light_adult_tiles"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=fly_light_adult_tiles"
                         autoComplete="true"
                         markedForTask="false">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
@@ -1146,7 +1187,7 @@
             </validValueList>
 
             <cvTermList displayName="Age" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/age_remap"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=age_remap"
                         displayNamePrefixedForValues="true"
                         autoComplete="true"
                         markedForTask="false">
@@ -1170,7 +1211,7 @@
                         markedForTask="false"
                         autoComplete="true"
                         sharedForAllSessionFiles="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imager">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imager">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
                     <property name="image_property" value="created_by"/>
@@ -1208,7 +1249,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imaging_project">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imaging_project">
                 <pluginDefault className="org.janelia.it.ims.tmog.plugin.imagedb.SageImageDataDefaultValue">
                     <property name="family" value="flylight_polarity"/>
                     <property name="image_property" value="imaging_project"/>
@@ -1251,34 +1292,35 @@
                          patternString="([A-Z])(\d++)_.*_(L\d++)[\._].*"
                          patternGroupIndexes="1,2,3"/>
 
-        <outputDirectory basePath="[//dm11.hhmi.org|/groups/flylight]/flylight/polarity/confocalStacks"
+        <outputDirectory basePath="[//prfs.hhmi.org|/groups/flylight]/flylight/polarity/confocalStacks"
                          derivedFromEarliestModifiedFile="true"/>
 
         <plugins>
 
             <rowValidator className="org.janelia.it.ims.tmog.plugin.imagedb.JacsDataSetQuotaValidator">
-                <property name="serviceUrl" value="https://api.int.janelia.org/SCSW/JADEServices/v1/storage/quota/nrsFilestore/report/${Data Set}"/>
+                <property name="serviceUrl" value="https://workstation.int.janelia.org/SCSW/JADEServices/v1/storage/quota/nrsFilestore/report/${Data Set}"/>
                 <property name="testDataSet" value="nerna_polarity_case_3"/>
             </rowValidator>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataFilePlugin">
                 <property name="tmog-row.key" value="${Cross Serial Number}" />
-                <property name="data-file.name" value="[//dm11.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
+                <property name="data-file.name" value="[//prfs.hhmi.org|/groups/flylight]/flylight/tmog/data/mapped-serial-data.tsv" />
                 <property name="data-file.tsv-key" value="Serial" />
                 <property name="GAL4 Line" value="GAL4 Line" />
             </rowUpdater>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataResourcePlugin">
-                <property name="plugin.service-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/${Cross Serial Number}" />
-                <property name="plugin.test-url" value="http://sage.int.janelia.org/flyboy-ws/project_crosses/withSerialNumber/51418" />
+                <property name="plugin.service-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=${Cross Serial Number}" />
+                <property name="plugin.test-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=51418" />
                 <property name="plugin.root-xpath" value="projectCross" />
                 <property name="GAL4 Line" value="parent1StockName" />
+                <property name="Line Description (from Load Mapped Data)" value="parent1Genotype_GSI_Name_PlateWell" />
                 <property name="Reporter" value="reporter" />
             </rowUpdater>
 
             <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.SlideCodeConsensusPlugin">
-                <property name="plugin.service-url" value="http://sage.int.janelia.org/sage-ws/images/dataSet/${Data Set}/slideCode/${Slide Code}/consensusData" />
-                <property name="plugin.test-url" value="http://sage.int.janelia.org/sage-ws/images/dataSet/nerna_mcfo_case_1/slideCode/20141203_19_A1/consensusData" />
+                <property name="plugin.service-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/${Data Set}/${Slide Code}" />
+                <property name="plugin.test-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/sterneg_ti_mcfo_case_1/20161201_19_A1" />
                 <property name="plugin.root-xpath" value="slideCodeConsensusData" />
                 <property name="Age" value="age" />
                 <property name="Annotator" value="annotatedBy" />
@@ -1441,27 +1483,38 @@
                             autoComplete="true"
                             sharedForAllSessionFiles="true"
                             markedForTask="false">
+                <validValue value="Adriane Otopalik"/>
                 <validValue value="Alice Robie"/>
                 <validValue value="Allan Wong"/>
                 <validValue value="Aljoscha Nern"/>
                 <validValue value="Barry Dickson"/>
+                <validValue value="Brad Hulse"/>
                 <validValue value="Christa Baker"/>
+                <validValue value="Chenghao Chen"/>
+                <validValue value="Christina Christoforou"/>
                 <validValue value="Chuan Zhou"/>
+                <validValue value="Chuntao Dan"/>
                 <validValue value="Claire McKellar"/>
                 <validValue value="Clement Kent"/>
                 <validValue value="Daniel Turner-Evans"/>
                 <validValue value="David Stern"/>
                 <validValue value="Edward Rogers"/>
+                <validValue value="Emily Behrman"/>
                 <validValue value="Erica Ehrhardt"/>
                 <validValue value="Gabriella Sterne"/>
                 <validValue value="Geoffrey Meissner"/>
                 <validValue value="Gerry Rubin"/>
+                <validValue value="Glenn Turner"/>
+                <validValue value="Gwenyth Card"/>
+                <validValue value="Han Cheong"/>
+                <validValue value="Hiroshi Shiozaki"/>
                 <validValue value="Jens Goldammer"/>
                 <validValue value="Jim Truman"/>
                 <validValue value="Jon-Michael Knapp"/>
                 <validValue value="Joshua Lillvis"/>
                 <validValue value="Julie Simpson"/>
                 <validValue value="Kaiyu Wang"/>
+                <validValue value="Katie Schretter"/>
                 <validValue value="Kei Ito"/>
                 <validValue value="Krystyna Keleman"/>
                 <validValue value="Lisha Shao"/>
@@ -1482,8 +1535,10 @@
                 <validValue value="Stephen Huston"/>
                 <validValue value="Sung Soo Kim"/>
                 <validValue value="Tanya Wolff"/>
+                <validValue value="Thomas Ravenscroft"/>
                 <validValue value="Troy Shirangi"/>
                 <validValue value="Vivek Jayaraman"/>
+                <validValue value="Yifan Shen"/>
                 <validValue value="Yoshi Aso"/>
                 <validValue value="Zhengchang Lei"/>
             </validValueList>
@@ -1493,7 +1548,7 @@
                             sharedForAllSessionFiles="true"
                             globalValueFilter="/^((?!leet).)*$/"
                             filterField="Annotator"
-                            filterMap="Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Chuan Zhou=zhouc,baker|Christa Baker=bakerc10|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
+                            filterMap="Adriane Otopalik=otopalika,otopalik|Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Brad Hulse=hulseb,jayaraman,sternlab|Chenghao Chen=chenc,card|Christa Baker=bakerc10|Christina Christoforou=christoforouc,projtechres|Chuan Zhou=zhouc,baker|Chuntao Dan=danc,jayaraman|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Emily Behrman=behrmane,sternlab|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing,mal_|Glenn Turner=turnerg,turnerlab|Gwenyth Card=cardg|Han Cheong=cheongh,card,ditp|Hiroshi Shiozaki=sternlab,shiozakih|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Katie Schretter=schretterc|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=ditp,hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Thomas Ravenscroft=ravenscroftt,mal_|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yifan Shen=sheny2|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
                             valueCreationPath="*/dataSet"
                             relativeActualValuePath="dataSetIdentifier"
                             relativeValueDisplayNamePath="dataSetIdentifier"
@@ -1502,7 +1557,7 @@
             </webServiceList>
 
             <cvTermList displayName="Tile" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/fly_light_adult_tiles"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=fly_light_adult_tiles"
                         autoComplete="true"
                         markedForTask="false">
                 <sourceFileMappedDefault pattern="^[^_]+_[^_]+_[^_]+_([^_]+)_.*">
@@ -1552,16 +1607,16 @@
 
             <number displayName="Cross Serial Number"
                     minimumValue="1"
-                    maximumValue="199999"
+                    maximumValue="1000000"
                     markedForTask="false">
             </number>
 
             <webServiceList displayName="GAL4 Line" required="true"
                             markedForTask="false"
-                            valueCreationPath="*/line"
+                            valueCreationPath="$.line_data[*]"
                             relativeActualValuePath="name"
-                            relativeValueDisplayNamePath="name"
-                            serviceUrl="http://sage.int.janelia.org/sage-ws/lines/forAllLabs.janelia-sage"
+                            responseContentType="application/json"
+                            serviceUrl="https://sage-responder.int.janelia.org/lines?_columns=name"
                             autoComplete="true">
             </webServiceList>
 
@@ -1569,7 +1624,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/effector">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=effector">
             </cvTermList>
 
             <validValueList displayName="Gender" required="false"
@@ -1581,7 +1636,7 @@
             </validValueList>
 
             <cvTermList displayName="Age" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/age_remap"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=age_remap"
                         displayNamePrefixedForValues="true"
                         autoComplete="true"
                         markedForTask="false">
@@ -1595,14 +1650,14 @@
                         markedForTask="false"
                         autoComplete="true"
                         sharedForAllSessionFiles="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imager">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imager">
             </cvTermList>
 
             <cvTermList displayName="Renamer" required="true"
                         markedForTask="false"
                         autoComplete="true"
                         sharedForAllSessionFiles="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imager">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imager">
             </cvTermList>
 
             <validValueList displayName="Tissue Mounting Protocol" required="true"
@@ -1638,7 +1693,7 @@
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imaging_project">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imaging_project">
                 <staticDefault value="polarity"/>
             </cvTermList>
 

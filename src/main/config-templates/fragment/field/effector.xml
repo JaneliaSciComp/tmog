@@ -1,0 +1,6 @@
+            <cvTermList displayName="Reporter" required="true"
+                        autoComplete="true"
+                        markedForTask="false"
+                        displayNamePrefixedForValues="false"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=effector">@sage-data-default@
+            </cvTermList>

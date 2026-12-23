@@ -3,7 +3,7 @@
 <transmogrifierConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                      xsi:noNamespaceSchemaLocation="transmogrifier_config.xsd">
 
-    <global minimumVersion="2.8.7"/>
+    <global/>
 
     <project name="Fly Light Flip - manual entry (FLFL*)" default="true">
 
@@ -14,56 +14,26 @@
                          derivedFromEarliestModifiedFile="true"/>
 
         <plugins>
-
-            <rowValidator className="org.janelia.it.ims.tmog.plugin.CrossFieldValidator">
-                <property name="validateField" value="Gender"/>
-                <property name="matchesPattern" value="\S+"/>
-                <property name="whenReferenceField" value="Age"/>
-                <property name="matchesReferencePattern" value="^[^L].*"/>
-                <property name="errorMessage" value="Gender value is required when age is ${Age}."/>
-            </rowValidator>
-
-            <rowValidator className="org.janelia.it.ims.tmog.plugin.WritableFromFileValidator">
-                <property name="errorMessage"
-                          value="The source file %s must be writable to allow meta data insertion before transfer."/>
-            </rowValidator>
-
-            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageSequencePlugin">
-                <property name="db.config.key" value="sage" />
-                <property name="image_number" value="urn:lsid:janelia.org:flylight_flip:image_number" />
-            </rowListener>
-
-            <rowListener className="org.janelia.it.ims.tmog.plugin.LsmMetaDataPlugin" >
-                <property name="line" value="${GAL4 Line}"/>
-            </rowListener>
-
-            <rowListener className="org.janelia.it.ims.tmog.plugin.imagedb.ImageDataPlugin">
-                <property name="db.config.key" value="sage"/>
-                <property name="lab" value="$STATIC:flylight"/>
-                <property name="family" value="$STATIC:flylight_flip"/>
-                <property name="line" value="GAL4 Line"/>
-                <property name="created_by" value="Imager"/>
-                <property name="gal4_vial" value="GAL4 Vial"/>
-                <property name="effector" value="Effector"/>
-                <property name="slide_code" value="${Mount Date}_${Slide Number}_${Slide Row}${Slide Column}"/>
-                <property name="tile" value="Tile"/>
-                <property name="gender" value="Gender"/>
-                <property name="age" value="Age"/>
-                <property name="full_age" value="Full Age"/>
-                <property name="days_after_eclosion" value="Days After Eclosion"/>
-                <property name="area" value="$STATIC:Brain"/>
-                <property name="heat_shock_minutes" value="Heat Shock Minutes"/>
-                <property name="annotated_by" value="Annotator"/>
-            </rowListener>
-
+            <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.DataResourcePlugin">
+                <property name="plugin.service-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=${Cross Serial Number}" />
+                <property name="plugin.test-url" value="http://informatics-prod.int.janelia.org/cgi-bin/flycore_responder.cgi?request=crossdatatmog;format=xml;cross_barcode=51418" />
+                <property name="plugin.root-xpath" value="projectCross" />
+                <property name="GAL4 Line" value="parent1StockName" />
+                <property name="Reporter" value="reporter" />
+            </rowUpdater>
+            <rowUpdater className="org.janelia.it.ims.tmog.plugin.dataFile.SlideCodeConsensusPlugin">
+                <property name="plugin.service-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/${Data Set}/${Slide Code}" />
+                <property name="plugin.test-url" value="https://sage-responder.int.janelia.org/slide_code_consensus/sterneg_ti_mcfo_case_1/20161201_19_A1" />
+                <property name="plugin.root-xpath" value="slideCodeConsensusData" />
+                <property name="Age" value="age" />
+                <property name="GAL4 Line" value="line" />
+            </rowUpdater>
         </plugins>
 
         <dataFields>
 
             <separator value="FLFL_"/>
             <runTime datePattern="yyyyMMddHHmmssSSS" />
-            <separator value="_"/>
-            <pluginData displayName="image_number"/>
             <separator value=".lsm"/>
 
             <!--
@@ -71,98 +41,61 @@
              included as components of the file name (markedForTask="false").
              -->
 
-            <webServiceList displayName="GAL4 Line" required="true"
+            <webServiceList displayName="Data Set" required="true"
                             markedForTask="false"
-                            valueCreationPath="*/line"
-                            relativeActualValuePath="name"
-                            relativeValueDisplayNamePath="name"
-                            serviceUrl="http://sage.int.janelia.org/sage-ws/lines/forMultipleLabs.janelia-sage?lab=fly&amp;lab=flylight&amp;lab=rubin"
+                            sharedForAllSessionFiles="false"
+                            globalValueFilter="/^((?!leet).)*$/"
+                            filterField="Annotator"
+                            filterMap="Alice Robie=robiea,bransonlab|Allan Wong=wonga10|Aljoscha Nern=nerna|Barry Dickson=dickson|Brad Hulse=hulseb,jayaraman,sternlab|Chenghao Chen=chenc,card|Christa Baker=bakerc10|Christina Christoforou=christoforouc,projtechres|Chuan Zhou=zhouc,baker|Chuntao Dan=danc,jayaraman|Claire McKellar=mckellarc|Clement Kent=kentc,heberlein|Daniel Turner-Evans=turnerevansd,jayaraman|David Stern=sternlab,sternd|Edward Rogers=rogerse10|Emily Behrman=behrmane,sternlab|Erica Ehrhardt=ehrhardte,card,ditp|Gabriella Sterne=sterneg|Geoffrey Meissner=meissnerg,flylight|Gerry Rubin=rubing|Glenn Turner=turnerg,turnerlab|Han Cheong=cheongh,card,ditp|Hiroshi Shiozaki=sternlab,shiozakih|Jens Goldammer=goldammerj|Jim Truman=trumanj|Jon-Michael Knapp=knappj,simpson|Joshua Lillvis=lillvisj,dicksonlab|Julie Simpson=simpson|Kaiyu Wang=wangk11,dicksonlab|Katie Schretter=schretterc|Kei Ito=itok,terraincognita|Krystyna Keleman=kelemank|Lisha Shao=shaol10,heberlein|Mark Eddison=eddisonm,heberlein|Martin Peek=peekm,ditp,card|Masayoshi Ito=itom10|Michael-John Dolan=dolanm|Michael Texada=texadam,truman|Ming Wu=wum10|Oz Malkesman=malkesmano,flylight|Paola Correa=correap,dicksonlab|Paul Tillberg=tillbergp|Rajyashree Sen=senr,dicksonlab|Richard Mann=sternlab,mannr10|Ryan Williamson=williamsonw,card|Ryo Minegishi=minegishir,dicksonlab|Shigehiro Namiki=namikis,ditp,card|Stephen Huston=ditp,hustonlab,hustons|Sung Soo Kim=kims11|Tanya Wolff=wolfft|Troy Shirangi=shirangit|Vivek Jayaraman=jayaraman|Yoshi Aso=asoy|Zhengchang Lei=leiz,kelemanlab"
+                            valueCreationPath="*/dataSet"
+                            relativeActualValuePath="dataSetIdentifier"
+                            relativeValueDisplayNamePath="dataSetIdentifier"
+                            serviceUrl="http://jacs-data.int.janelia.org:8180/rest-v3/data/dataSet/sage?sageSync=false"
                             autoComplete="true">
             </webServiceList>
 
-            <text displayName="GAL4 Vial" pattern="^[A-Z]$"
-                  markedForTask="false" convertToUpperCase="true">
+            <text displayName="Slide Code" required="true"
+                  pattern="\d{8}_\d+_[A-Z]\d+"
+                  copyable="false"
+                  markedForTask="false">
             </text>
 
-            <cvTermList displayName="Effector" required="true"
+            <number displayName="Cross Serial Number"
+                    minimumValue="1"
+                    maximumValue="1000000"
+                    markedForTask="false">
+                <staticDefault value="51418"/>
+            </number>
+
+            <webServiceList displayName="GAL4 Line" required="true"
+                            markedForTask="false"
+                            valueCreationPath="$.line_data[*]"
+                            relativeActualValuePath="name"
+                            responseContentType="application/json"
+                            serviceUrl="https://sage-responder.int.janelia.org/lines?_columns=name"
+                            autoComplete="true">
+            </webServiceList>
+
+            <cvTermList displayName="Reporter" required="true"
                         autoComplete="true"
                         markedForTask="false"
                         displayNamePrefixedForValues="false"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/effector">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=effector">
             </cvTermList>
 
-            <date displayName="Mount Date" required="true"
-                  datePattern="yyyyMMdd" markedForTask="false">
-            </date>
-
-            <number displayName="Slide Number" required="true"
-                    markedForTask="false"
-                    minimumValue="1" maximumValue="99" />
-
-            <text displayName="Slide Row" pattern="[A-Z]" required="true"
-                  markedForTask="false" convertToUpperCase="true">
-            </text>
-
-            <number displayName="Slide Column" required="true"
-                    markedForTask="false"
-                    minimumValue="1" maximumValue="99" />
-
-            <validValueList displayName="Tile" required="true"
-                            autoComplete="true"
-                            markedForTask="false">
-                <validValue displayName="01: Left Optic Lobe" value="Left Optic Lobe" />
-                <validValue displayName="02: Ventral Brain" value="Ventral Brain"/>
-                <validValue displayName="03: Left Dorsal Brain" value="Left Dorsal Brain"/>
-                <validValue displayName="04: Right Dorsal Brain" value="Right Dorsal Brain"/>
-                <validValue displayName="05: Right Optic Lobe" value="Right Optic Lobe"/>
-                <validValue displayName="06: Central Brain" value="Central Brain"/>
-                <validValue displayName="07: Left Central Brain" value="Left Central Brain"/>
-                <validValue displayName="08: Right Central Brain" value="Right Central Brain"/>
-                <validValue displayName="09: Dorsal Brain" value="Dorsal Brain"/>
-                <validValue displayName="10: Neck" value="Neck"/>
-                <validValue displayName="11: Thorax" value="Thorax"/>
-                <validValue displayName="12: Abdomen" value="Abdomen"/>
-                <validValue displayName="13: Terminus" value="Terminus"/>
-            </validValueList>
-
-            <validValueList displayName="Gender" required="false"
-                            autoComplete="true"
-                            markedForTask="false">
-                <validValue displayName="m: Male" value="m"/>
-                <validValue displayName="f: Female" value="f"/>
-                <validValue displayName="x: Not Defined" value="x"/>
-            </validValueList>
             <cvTermList displayName="Age" required="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/age_remap"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=age_remap"
                         displayNamePrefixedForValues="true"
                         autoComplete="true"
                         markedForTask="false">
             </cvTermList>
 
-            <text displayName="Full Age" required="false"
-                  markedForTask="false">
-            </text>
-
-            <number displayName="Days After Eclosion" required="false"
-                    markedForTask="false"
-                    minimumValue="0" maximumValue="21" />
-
-            <decimal displayName="Heat Shock Minutes" required="false"
-                     minimumValue="0" markedForTask="false" />
-
             <cvTermList displayName="Imager" required="true"
                         markedForTask="false"
                         autoComplete="true"
-                        serviceUrl="http://sage.int.janelia.org/sage-ws/cvs/imager">
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=imager">
             </cvTermList>
 
-            <validValueList displayName="Annotator" required="false"
-                            autoComplete="true"
-                            markedForTask="false">
-                <validValue value="Aljoscha Nern"/>
-                <validValue value="Yoshi Aso"/>
-                <validValue value="Tanya Wolff"/>
-            </validValueList>
         </dataFields>
 
     </project>

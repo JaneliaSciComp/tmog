@@ -1,0 +1,6 @@
+            <cvTermList displayName="Probe Set" required="false"
+                        autoComplete="true"
+                        markedForTask="false"
+                        displayNamePrefixedForValues="true"
+                        serviceUrl="https://sage-responder.int.janelia.org/cvterms?_columns=cv_term,display_name&amp;cv=probe_set">@sage-data-default@
+            </cvTermList>

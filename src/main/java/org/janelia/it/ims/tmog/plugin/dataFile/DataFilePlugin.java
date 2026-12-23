@@ -7,8 +7,16 @@
 
 package org.janelia.it.ims.tmog.plugin.dataFile;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.janelia.it.ims.tmog.config.PluginConfiguration;
 import org.janelia.it.ims.tmog.plugin.ExternalDataException;
 import org.janelia.it.ims.tmog.plugin.ExternalSystemException;
@@ -18,16 +26,8 @@ import org.janelia.it.ims.tmog.plugin.RowUpdater;
 import org.janelia.it.utils.PathUtil;
 import org.janelia.it.utils.StringUtil;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.Unmarshaller;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Unmarshaller;
 
 /**
  * This plug-in loads a formatted data file that can be used to populate
@@ -44,7 +44,7 @@ public class DataFilePlugin
 
     private PropertyTokenList keyField;
 
-    private Map<String, String> rowFieldNameToItemPropertyNameMap;
+    private final Map<String, String> rowFieldNameToItemPropertyNameMap;
 
     private Data data;
 
@@ -56,7 +56,7 @@ public class DataFilePlugin
      */
     @SuppressWarnings({"UnusedDeclaration"})
     public DataFilePlugin() {
-        this.rowFieldNameToItemPropertyNameMap = new HashMap<String, String>();
+        this.rowFieldNameToItemPropertyNameMap = new HashMap<>();
     }
 
     /**
@@ -144,8 +144,8 @@ public class DataFilePlugin
 
         final List<String> itemNames =
                 keyField.deriveValues(row.getDisplayNameToFieldMap(), false);
-        if (itemNames.size() > 0) {
-            final String itemName = itemNames.get(0);
+        if (! itemNames.isEmpty()) {
+            final String itemName = itemNames.getFirst();
             final Item item = data.getItem(itemName);
             if (item != null) {
                 String propertyName;
@@ -204,9 +204,7 @@ public class DataFilePlugin
 
         data = new Data();
 
-        BufferedReader in = null;
-        try {
-            in = new BufferedReader(new FileReader(dataFile));
+        try (BufferedReader in = new BufferedReader(new FileReader(dataFile))) {
             String line = in.readLine();
             String[] fieldNames = null;
             String[] fieldValues;
@@ -265,15 +263,6 @@ public class DataFilePlugin
             throw new ExternalSystemException(
                     INIT_FAILURE_MSG + "Failed to parse data file " +
                     dataFile.getAbsolutePath() + ".", e);
-        } finally {
-            if (in != null) {
-                try {
-                    in.close();
-                } catch (IOException e) {
-                    LOG.error("failed to close " + dataFile.getAbsolutePath());
-                }
-            }
-
         }
 
         verifyDataWasLoaded(dataFile);
@@ -294,7 +283,7 @@ public class DataFilePlugin
     private void checkRequiredProperty(String name,
                                        String value)
             throws ExternalSystemException {
-        if ((value == null) || (value.length() == 0)) {
+        if ((value == null) || value.isEmpty()) {
             throw new ExternalSystemException(
                     INIT_FAILURE_MSG + "The '" + name +
                     "' property must be defined.");
@@ -302,7 +291,7 @@ public class DataFilePlugin
     }
 
     /** The logger for this class. */
-    private static final Log LOG = LogFactory.getLog(DataFilePlugin.class);
+    private static final Logger LOG = LogManager.getLogger(DataFilePlugin.class);
 
     private static final String INIT_FAILURE_MSG =
             "Failed to initialize Data File plug-in.  ";

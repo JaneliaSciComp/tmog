@@ -7,12 +7,13 @@
 
 package org.janelia.it.ims.tmog.plugin.dataFile;
 
-import javax.xml.bind.annotation.XmlAttribute;
-import javax.xml.bind.annotation.XmlElement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlElement;
 
 /**
  * Local data store item (that contains properties).
@@ -22,7 +23,7 @@ import java.util.Map;
 public class Item {
 
     @XmlAttribute
-    private String name;
+    private final String name;
 
     @XmlElement(name = "property")
     private List<Property> properties;
@@ -41,10 +42,10 @@ public class Item {
 
     public void mapItems() {
         if (properties == null) {
-            propertyNameToValueMap = new HashMap<String, String>();
+            propertyNameToValueMap = new HashMap<>();
         } else {
             Map<String, String> map =
-                    new HashMap<String, String>(properties.size());
+                    new HashMap<>(properties.size());
             for (Property p : properties) {
                 map.put(p.getName(), p.getValue());
             }
@@ -69,7 +70,7 @@ public class Item {
 
     public void addProperty(Property property) {
         if (properties == null) {
-            properties = new ArrayList<Property>();
+            properties = new ArrayList<>();
         }
         properties.add(property);
         propertyNameToValueMap = null;
