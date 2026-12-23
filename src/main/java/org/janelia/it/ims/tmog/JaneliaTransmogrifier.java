@@ -10,8 +10,11 @@ package org.janelia.it.ims.tmog;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.awt.Toolkit;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -46,7 +49,30 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
     private static final Logger LOG =
             org.apache.logging.log4j.LogManager.getLogger(JaneliaTransmogrifier.class);
 
-    private static final String version = JaneliaTransmogrifier.class.getPackage().getImplementationVersion();
+    /** Classpath resource with the version, written by the Maven build (see the filtered resources in pom.xml). */
+    private static final String VERSION_RESOURCE = "/tmog-version.properties";
+
+    private static final String version = loadVersion();
+
+    /**
+     * @return the version from the jar manifest or, when running from compiled classes (e.g. in an IDE),
+     *         from the version resource written by the build (null if neither is available).
+     */
+    private static String loadVersion() {
+        String loadedVersion = JaneliaTransmogrifier.class.getPackage().getImplementationVersion();
+        if (loadedVersion == null) {
+            try (final InputStream in = JaneliaTransmogrifier.class.getResourceAsStream(VERSION_RESOURCE)) {
+                if (in != null) {
+                    final Properties properties = new Properties();
+                    properties.load(in);
+                    loadedVersion = properties.getProperty("version");
+                }
+            } catch (final IOException e) {
+                LOG.warn("loadVersion: failed to read {}", VERSION_RESOURCE, e);
+            }
+        }
+        return loadedVersion;
+    }
 
     /**
      * @return the current version of this application.
@@ -208,6 +234,7 @@ public class JaneliaTransmogrifier extends JFrame implements ConfigurationLoadCo
             UIManager.setLookAndFeel(lookAndFeelClassName);
         }
         catch (Exception ex) {
+            //noinspection CallToPrintStackTrace
             ex.printStackTrace();
         }
 
