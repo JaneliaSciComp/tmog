@@ -64,13 +64,19 @@ for the platform it runs on.  The workflow runs for pull requests, `v*` tags, an
 The images contain no database credentials, so they are deployed as built:
 
 ```bash
-gh run list --repo JaneliaSciComp/tmog --workflow app-images.yml --limit 5      # find the run id
+# test deploy: lists the recent 2027-revamp runs, asks which one to deploy (default: the latest successful one),
+# and deploys it to the default root (/groups/scicompsoft/home/trautmane/tmog/2027)
+src/packaging/deploy-app-images.sh
 
-src/packaging/deploy-app-images.sh <run-id> /groups/flylight/flylight/tmog /groups/projtechres/projtechres/tmog
+# production deploy of a specific run (find run ids with: gh run list --repo JaneliaSciComp/tmog --workflow app-images.yml)
+src/packaging/deploy-app-images.sh --run-id <run-id> \
+    --deploy-root /groups/flylight/flylight/tmog --deploy-root /groups/projtechres/projtechres/tmog
 ```
 
 The script asks for confirmation, then copies the images to `<deploy-root>/deploy/app/<date>` on
-`c13u01.int.janelia.org` and replaces `<deploy-root>/deploy/app/current` with that copy:
+the deploy host (`DEPLOY_HOST` in the script) and points the relative link
+`<deploy-root>/deploy/app/current` at it.  Older dated copies are kept, so rolling back is
+`ln -sfn <older-date> current.new && mv -Tf current.new current` in `deploy/app`:
 
 ```
 <deploy-root>/deploy/app/current/mac/tmog.app         (started by the per-config Mac launchers)
